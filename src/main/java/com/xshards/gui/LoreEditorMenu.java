@@ -72,7 +72,7 @@ public class LoreEditorMenu extends MenuHolder {
         inventory.setItem(ADD_LINE_SLOT, button(Material.EMERALD, "&a&l+ Add Lore Line",
                 "&7Lines: &f" + lines.size() + "&7/" + MAX_LORE_LINES,
                 "&7Supports &a& &7and &#FF55FFcolors &7+ {price}"));
-        inventory.setItem(ADD_BLANK_SLOT, button(Material.LIGHT_GRAY_STAINED_GLASS_PANE, "&f&l+ Add Blank Line (\\n)",
+        inventory.setItem(ADD_BLANK_SLOT, button(Material.FEATHER, "&f&l+ Add Blank Space (\\n)",
                 "&7Adds an empty spacer line between lore lines"));
         inventory.setItem(DRAG_ORDER_SLOT, button(Material.COMPASS, "&e&lDrag & Drop Reorder",
                 "&7Drag lines into any order!",
@@ -175,14 +175,25 @@ public class LoreEditorMenu extends MenuHolder {
         private final int itemSlot;
         private final ShopItem item;
         private final NamespacedKey lineKey;
+        private org.bukkit.boss.BossBar hintBar;
 
         LoreArrangeMenu(XShards plugin, ShopCategory category, int itemSlot, ShopItem item) {
-            super(18, ColorUtil.colorize("&eDrag Lore Order | Close=Save, Shift+Close=Cancel"));
+            super(18, ColorUtil.colorize("&e&lDrag Lore Order"));
             this.plugin = plugin;
             this.category = category;
             this.itemSlot = itemSlot;
             this.item = item;
             this.lineKey = new NamespacedKey(plugin, "lore_line_text");
+        }
+
+        @Override
+        public void open(Player player) {
+            super.open(player);
+            hintBar = Bukkit.createBossBar(
+                    ColorUtil.colorize("&a&lClose = Save Order &8| &c&lShift + Close = Cancel"),
+                    org.bukkit.boss.BarColor.YELLOW,
+                    org.bukkit.boss.BarStyle.SOLID);
+            hintBar.addPlayer(player);
         }
 
         @Override
@@ -222,6 +233,10 @@ public class LoreEditorMenu extends MenuHolder {
                 player.setItemOnCursor(null);
             }
 
+            if (hintBar != null) {
+                hintBar.removeAll();
+                hintBar = null;
+            }
             if (player.isSneaking()) {
                 player.sendMessage(ColorUtil.colorize("&cCancelled lore reorder (Shift + Close)."));
             } else {

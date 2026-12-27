@@ -152,6 +152,19 @@ public class AfkPalaceAmbience {
                                 3, 0.2, 0.4, 0.2, 0.08);
                     }
                     spawnSafe(world, Particle.END_ROD, center.clone().add(0, 18, 0), 14, 12.0, 8.0, 12.0, 0.02);
+
+                    // Animated particles drifting along the 4 curved staircase borders
+                    int step = (tickCounter / 4) % 20 + 1;
+                    for (int q = 0; q < 4; q++) {
+                        double theta1 = q * (Math.PI / 2.0) + 0.12 + (step * 0.032);
+                        double y1 = (step * 0.5) - 1.0;
+                        spawnSafe(world, Particle.SOUL_FIRE_FLAME,
+                                center.clone().add(Math.cos(theta1) * 28.0, y1, Math.sin(theta1) * 28.0),
+                                1, 0.08, 0.08, 0.08, 0.01);
+                        spawnSafe(world, Particle.END_ROD,
+                                center.clone().add(Math.cos(theta1) * 32.0, y1, Math.sin(theta1) * 32.0),
+                                1, 0.08, 0.08, 0.08, 0.01);
+                    }
                 }
 
                 // 3. Animated Color-Shifting Stained Glass on the Upper Dome Crown (every ~2.5s)

@@ -7,6 +7,7 @@ import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.BlockData;
+import org.bukkit.block.data.type.Slab;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
@@ -64,6 +65,11 @@ public class AfkPalaceBuilder {
                     Block b = world.getBlockAt(op.x, op.y, op.z);
                     backup.add(new SavedBlock(op.x, op.y, op.z, b.getBlockData().clone()));
                     b.setType(op.material, false);
+                    if (op.slabType != null && b.getBlockData() instanceof Slab) {
+                        Slab slab = (Slab) b.getBlockData();
+                        slab.setType(op.slabType);
+                        b.setBlockData(slab, false);
+                    }
                 }
                 index = end;
                 int percent = (int) ((index * 100L) / Math.max(1, plan.size()));
@@ -265,14 +271,16 @@ public class AfkPalaceBuilder {
             }
         }
 
-        // 4. Inner Ring of 16 Soul-Fire Braziers, Tall Obsidian Columns & Hanging Soul Chandeliers
+        // 4. Inner Ring of Soul-Fire Braziers (skipping the 4 cardinal avenues!), Columns & Chandeliers
         for (int i = 0; i < 16; i++) {
             double theta = (Math.PI / 8.0) * i;
-            int bx = cx + (int) Math.round(Math.cos(theta) * 20);
-            int bz = cz + (int) Math.round(Math.sin(theta) * 20);
-            ops.add(new BlockOp(bx, cy + 1, bz, Material.GILDED_BLACKSTONE));
-            ops.add(new BlockOp(bx, cy + 2, bz, Material.SOUL_SOIL));
-            ops.add(new BlockOp(bx, cy + 3, bz, Material.SOUL_FIRE));
+            if (i % 4 != 0) {
+                int bx = cx + (int) Math.round(Math.cos(theta) * 20);
+                int bz = cz + (int) Math.round(Math.sin(theta) * 20);
+                ops.add(new BlockOp(bx, cy + 1, bz, Material.GILDED_BLACKSTONE));
+                ops.add(new BlockOp(bx, cy + 2, bz, Material.SOUL_SOIL));
+                ops.add(new BlockOp(bx, cy + 3, bz, Material.SOUL_FIRE));
+            }
 
             // Glowing amethyst crystal spikes erupting around the outer floor ring
             int ax = cx + (int) Math.round(Math.cos(theta) * 26);
@@ -302,41 +310,46 @@ public class AfkPalaceBuilder {
             }
         }
 
-        // 5. Grand 4-Way Staircases (+X, -X, +Z, -Z) connecting Floor 1 -> Floor 2 -> Floor 3
-        int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
-        for (int[] d : dirs) {
-            int dxDir = d[0];
-            int dzDir = d[1];
-            int perpX = -dzDir;
-            int perpZ = dxDir;
+        // 5. Four Graceful Curved Half-Slab Staircases (Hypixel SkyBlock Style) on Floor 1->2 and Floor 2->3
+        for (int q = 0; q < 4; q++) {
+            double baseAngle = q * (Math.PI / 2.0) + 0.12;
 
-            // Floor 1 (y=cy) -> Floor 2 (y=cy+10): runs from dist 22 to 32
-            for (int step = 1; step <= 10; step++) {
-                int dist = 21 + step;
-                for (int w = -2; w <= 2; w++) {
-                    int sx = cx + dxDir * dist + perpX * w;
-                    int sz = cz + dzDir * dist + perpZ * w;
-                    int sy = cy + step;
-                    Material stepMat = (Math.abs(w) == 2) ? Material.GILDED_BLACKSTONE : Material.POLISHED_BLACKSTONE_BRICKS;
-                    ops.add(new BlockOp(sx, sy, sz, stepMat));
-                    // Clear headspace above stair
+            // Floor 1 (cy) -> Floor 2 (cy+10): 20 half-steps curving along radius 29..32
+            for (int halfStep = 1; halfStep <= 20; halfStep++) {
+                double theta = baseAngle + (halfStep * 0.032);
+                int y = cy + (halfStep + 1) / 2;
+                Slab.Type slabType = (halfStep % 2 == 1) ? Slab.Type.BOTTOM : Slab.Type.TOP;
+                for (int rOff = -2; rOff <= 2; rOff++) {
+                    double r = 30.0 + rOff;
+                    int sx = cx + (int) Math.round(Math.cos(theta) * r);
+                    int sz = cz + (int) Math.round(Math.sin(theta) * r);
+                    if (Math.abs(rOff) == 2) {
+                        ops.add(new BlockOp(sx, y, sz, Material.GILDED_BLACKSTONE));
+                    } else {
+                        ops.add(new BlockOp(sx, y, sz, Material.POLISHED_BLACKSTONE_BRICK_SLAB, slabType));
+                    }
                     for (int h = 1; h <= 4; h++) {
-                        ops.add(new BlockOp(sx, sy + h, sz, Material.AIR));
+                        ops.add(new BlockOp(sx, y + h, sz, Material.AIR));
                     }
                 }
             }
 
-            // Floor 2 (y=cy+10) -> Floor 3 (y=cy+20): runs from dist 32 to 42
-            for (int step = 1; step <= 10; step++) {
-                int dist = 31 + step;
-                for (int w = -2; w <= 2; w++) {
-                    int sx = cx + dxDir * dist + perpX * w;
-                    int sz = cz + dzDir * dist + perpZ * w;
-                    int sy = cy + 10 + step;
-                    Material stepMat = (Math.abs(w) == 2) ? Material.CRYING_OBSIDIAN : Material.POLISHED_BLACKSTONE_BRICKS;
-                    ops.add(new BlockOp(sx, sy, sz, stepMat));
+            // Floor 2 (cy+10) -> Floor 3 (cy+20): 20 half-steps curving along radius 37..40
+            for (int halfStep = 1; halfStep <= 20; halfStep++) {
+                double theta = baseAngle + (halfStep * 0.028);
+                int y = cy + 10 + (halfStep + 1) / 2;
+                Slab.Type slabType = (halfStep % 2 == 1) ? Slab.Type.BOTTOM : Slab.Type.TOP;
+                for (int rOff = -2; rOff <= 2; rOff++) {
+                    double r = 38.0 + rOff;
+                    int sx = cx + (int) Math.round(Math.cos(theta) * r);
+                    int sz = cz + (int) Math.round(Math.sin(theta) * r);
+                    if (Math.abs(rOff) == 2) {
+                        ops.add(new BlockOp(sx, y, sz, Material.CRYING_OBSIDIAN));
+                    } else {
+                        ops.add(new BlockOp(sx, y, sz, Material.POLISHED_BLACKSTONE_BRICK_SLAB, slabType));
+                    }
                     for (int h = 1; h <= 4; h++) {
-                        ops.add(new BlockOp(sx, sy + h, sz, Material.AIR));
+                        ops.add(new BlockOp(sx, y + h, sz, Material.AIR));
                     }
                 }
             }
@@ -375,12 +388,18 @@ public class AfkPalaceBuilder {
     private static class BlockOp {
         final int x, y, z;
         final Material material;
+        final Slab.Type slabType;
 
         BlockOp(int x, int y, int z, Material material) {
+            this(x, y, z, material, null);
+        }
+
+        BlockOp(int x, int y, int z, Material material, Slab.Type slabType) {
             this.x = x;
             this.y = y;
             this.z = z;
             this.material = material;
+            this.slabType = slabType;
         }
     }
 

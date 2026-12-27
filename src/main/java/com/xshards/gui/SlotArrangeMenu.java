@@ -26,15 +26,24 @@ public class SlotArrangeMenu extends MenuHolder {
     private final ShopCategory category; // null = arranging main menu categories
     private final NamespacedKey keyTag;
     private final Map<String, ShopItem> itemLookup = new HashMap<>();
+    private org.bukkit.boss.BossBar hintBar;
 
     public SlotArrangeMenu(XShards plugin, ShopCategory category) {
         super(category == null ? plugin.getShopManager().getMainMenuSize() : category.getSize(),
-                ColorUtil.colorize(category == null
-                        ? "&eDrag Categories | Close=Save, Shift+Close=Cancel"
-                        : "&eDrag Items | Close=Save, Shift+Close=Cancel"));
+                ColorUtil.colorize(category == null ? "&e&lDrag Category Slots" : "&e&lDrag Item Slots"));
         this.plugin = plugin;
         this.category = category;
         this.keyTag = new NamespacedKey(plugin, "arrange_key");
+    }
+
+    @Override
+    public void open(Player player) {
+        super.open(player);
+        hintBar = org.bukkit.Bukkit.createBossBar(
+                ColorUtil.colorize("&a&lClose = Save Slots &8| &c&lShift + Close = Cancel"),
+                org.bukkit.boss.BarColor.YELLOW,
+                org.bukkit.boss.BarStyle.SOLID);
+        hintBar.addPlayer(player);
     }
 
     @Override
@@ -101,6 +110,10 @@ public class SlotArrangeMenu extends MenuHolder {
             player.setItemOnCursor(null);
         }
 
+        if (hintBar != null) {
+            hintBar.removeAll();
+            hintBar = null;
+        }
         if (player.isSneaking()) {
             player.sendMessage(ColorUtil.colorize("&cCancelled slot arrangement (Shift + Close)."));
             reopenPrevious(player);
