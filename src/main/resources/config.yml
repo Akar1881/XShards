@@ -113,6 +113,13 @@ leaderboard:
   # How often (in seconds) the cached leaderboard refreshes from the database
   cache-refresh-seconds: 30
 
+# Safety Confirmations & Countdown Delays
+confirmations:
+  delete-enabled: true
+  delete-delay-seconds: 5
+  restock-enabled: true
+  restock-delay-seconds: 5
+
 # PlaceholderAPI Integration
 placeholderapi:
   enabled: true

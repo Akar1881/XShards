@@ -3,13 +3,13 @@ package com.xshards.gui;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 
 /**
  * Base class for all XShards GUI menus.
- * Using a custom {@link InventoryHolder} guarantees that clicks and drags
- * are strictly bound to the menu instance and can never be spoofed by renamed chests.
+ * Supports both locked menus and drag-and-drop arrangement menus.
  */
 public abstract class MenuHolder implements InventoryHolder {
     protected final Inventory inventory;
@@ -23,9 +23,16 @@ public abstract class MenuHolder implements InventoryHolder {
         return inventory;
     }
 
+    public boolean allowDragAndDrop() {
+        return false;
+    }
+
     public abstract void populate();
 
     public abstract void handleClick(InventoryClickEvent event);
+
+    public void handleClose(InventoryCloseEvent event) {
+    }
 
     public void open(Player player) {
         populate();

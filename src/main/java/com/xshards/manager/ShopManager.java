@@ -187,7 +187,7 @@ public class ShopManager {
             } else {
                 finalLore.add(ColorUtil.colorize("&c&lOUT OF STOCK"));
             }
-            if (shopItem.getRestockIntervalMinutes() > 0) {
+            if (shopItem.isAutoRestockEnabled() && shopItem.getRestockIntervalMinutes() > 0) {
                 finalLore.add(ColorUtil.colorize("&8Auto-restocks every " + shopItem.getRestockIntervalMinutes() + "m"));
             }
         }
@@ -290,6 +290,7 @@ public class ShopManager {
                         }
                         shopItem.setMaxStock(is.getInt("stock.max", -1));
                         shopItem.setCurrentStock(is.getInt("stock.current", shopItem.getMaxStock()));
+                        shopItem.setAutoRestockEnabled(is.getBoolean("stock.auto-restock-enabled", false));
                         shopItem.setRestockIntervalMinutes(is.getInt("stock.restock-interval-minutes", 0));
                         shopItem.setLastRestockTime(is.getLong("stock.last-restock", 0L));
 
@@ -370,6 +371,7 @@ public class ShopManager {
                 }
                 yaml.set(ib + ".stock.max", item.getMaxStock());
                 yaml.set(ib + ".stock.current", item.getCurrentStock());
+                yaml.set(ib + ".stock.auto-restock-enabled", item.isAutoRestockEnabled());
                 yaml.set(ib + ".stock.restock-interval-minutes", item.getRestockIntervalMinutes());
                 yaml.set(ib + ".stock.last-restock", item.getLastRestockTime());
             }

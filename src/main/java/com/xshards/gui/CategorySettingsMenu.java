@@ -29,8 +29,8 @@ public class CategorySettingsMenu extends MenuHolder {
         inventory.clear();
         inventory.setItem(10, button(Material.NAME_TAG, "&eChange Display Name",
                 "&7Current: " + category.getDisplayName()));
-        inventory.setItem(11, button(Material.COMPASS, "&eChange Main Menu Slot",
-                "&7Current slot: &f" + category.getSlot()));
+        inventory.setItem(11, button(Material.COMPASS, "&eArrange Slot (Drag & Drop)",
+                "&7Current slot: &f" + category.getSlot(), "&7Opens drag-and-drop slot arranger"));
         inventory.setItem(12, button(Material.CHEST, "&eCycle Menu Size (9-54)",
                 "&7Current size: &f" + category.getSize() + " slots"));
         inventory.setItem(13, button(category.getIcon().getType(), "&eSet Icon From Hand",
@@ -66,6 +66,7 @@ public class CategorySettingsMenu extends MenuHolder {
         }
         Player player = (Player) event.getWhoClicked();
         int slot = event.getRawSlot();
+        Runnable reopen = () -> new CategorySettingsMenu(plugin, category).open(player);
 
         switch (slot) {
             case 10:
@@ -73,21 +74,11 @@ public class CategorySettingsMenu extends MenuHolder {
                     category.setDisplayName(input);
                     category.setTitle(input);
                     plugin.getShopManager().saveAllAsync();
-                    new CategorySettingsMenu(plugin, category).open(player);
-                });
+                    reopen.run();
+                }, reopen);
                 break;
             case 11:
-                plugin.getChatPromptManager().prompt(player, "Enter new slot number (0 - 44):", input -> {
-                    try {
-                        int s = Integer.parseInt(input);
-                        if (s >= 0 && s < 45) {
-                            category.setSlot(s);
-                            plugin.getShopManager().saveAllAsync();
-                        }
-                    } catch (NumberFormatException ignored) {
-                    }
-                    new CategorySettingsMenu(plugin, category).open(player);
-                });
+                new SlotArrangeMenu(plugin, null).open(player);
                 break;
             case 12:
                 int nextSize = category.getSize() >= 54 ? 9 : category.getSize() + 9;
@@ -109,28 +100,35 @@ public class CategorySettingsMenu extends MenuHolder {
                 plugin.getChatPromptManager().prompt(player, "Enter start date (YYYY-MM-DD or YYYY-MM-DD HH:mm) or 'clear':", input -> {
                     category.setStartDate(input.equalsIgnoreCase("clear") ? null : input);
                     plugin.getShopManager().saveAllAsync();
-                    new CategorySettingsMenu(plugin, category).open(player);
-                });
+                    reopen.run();
+                }, reopen);
                 break;
             case 15:
                 plugin.getChatPromptManager().prompt(player, "Enter end date (YYYY-MM-DD or YYYY-MM-DD HH:mm) or 'clear':", input -> {
                     category.setEndDate(input.equalsIgnoreCase("clear") ? null : input);
                     plugin.getShopManager().saveAllAsync();
-                    new CategorySettingsMenu(plugin, category).open(player);
-                });
+                    reopen.run();
+                }, reopen);
                 break;
             case 16:
-                category.restockAll();
-                plugin.getShopManager().saveAllAsync();
-                player.sendMessage(ColorUtil.colorize("&aRestocked all items in &e" + category.getId() + "&a!"));
+                ActionConfirmMenu.request(plugin, player, "restock", "&bConfirm Category Restock",
+                        "Restock all items in " + category.getId(), () -> {
+                            category.restockAll();
+                            plugin.getShopManager().saveAllAsync();
+                            player.sendMessage(ColorUtil.colorize("&aRestocked all items in &e" + category.getId() + "&a!"));
+                            reopen.run();
+                        }, reopen);
                 break;
             case 18:
                 new ShopEditorMenu(plugin).open(player);
                 break;
             case 26:
-                plugin.getShopManager().deleteCategory(category.getId());
-                player.sendMessage(ColorUtil.colorize("&cDeleted category &e" + category.getId() + "&c."));
-                new ShopEditorMenu(plugin).open(player);
+                ActionConfirmMenu.request(plugin, player, "delete", "&cConfirm Delete Category",
+                        "Permanently delete category '" + category.getId() + "'", () -> {
+                            plugin.getShopManager().deleteCategory(category.getId());
+                            player.sendMessage(ColorUtil.colorize("&cDeleted category &e" + category.getId() + "&c."));
+                            new ShopEditorMenu(plugin).open(player);
+                        }, reopen);
                 break;
             default:
                 break;

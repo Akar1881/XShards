@@ -14,18 +14,20 @@ import java.util.Arrays;
 import java.util.Map;
 
 /**
- * Allows admins to visually add items (click empty slot while holding item)
- * or edit existing items inside a {@link ShopCategory}.
+ * Allows admins to visually add items (click empty slot while holding item),
+ * edit existing items, or open the drag-and-drop Item Slot Arranger.
  */
 public class CategoryItemsEditorMenu extends MenuHolder {
     private final XShards plugin;
     private final ShopCategory category;
+    private final int arrangeSlot;
     private final int backSlot;
 
     public CategoryItemsEditorMenu(XShards plugin, ShopCategory category) {
         super(category.getSize(), ColorUtil.colorize("&dEdit Items: &f" + category.getId()));
         this.plugin = plugin;
         this.category = category;
+        this.arrangeSlot = category.getSize() - 2;
         this.backSlot = category.getSize() - 1;
     }
 
@@ -37,6 +39,16 @@ public class CategoryItemsEditorMenu extends MenuHolder {
             if (slot >= 0 && slot < inventory.getSize()) {
                 inventory.setItem(slot, plugin.getShopManager().buildDisplayItem(entry.getValue(), true));
             }
+        }
+        if (category.getItem(arrangeSlot) == null) {
+            ItemStack arrange = new ItemStack(Material.COMPASS);
+            ItemMeta am = arrange.getItemMeta();
+            if (am != null) {
+                am.setDisplayName(ColorUtil.colorize("&e&lArrange Item Slots"));
+                am.setLore(ColorUtil.colorize(Arrays.asList("&7Drag & drop items to any slot!", "&7Close = Save | Shift+Close = Cancel")));
+                arrange.setItemMeta(am);
+            }
+            inventory.setItem(arrangeSlot, arrange);
         }
         if (category.getItem(backSlot) == null) {
             ItemStack back = new ItemStack(Material.ARROW);
@@ -58,6 +70,10 @@ public class CategoryItemsEditorMenu extends MenuHolder {
         Player player = (Player) event.getWhoClicked();
         int slot = event.getRawSlot();
 
+        if (slot == arrangeSlot && category.getItem(arrangeSlot) == null) {
+            new SlotArrangeMenu(plugin, category).open(player);
+            return;
+        }
         if (slot == backSlot && category.getItem(backSlot) == null) {
             new ShopEditorMenu(plugin).open(player);
             return;
@@ -76,6 +92,7 @@ public class CategoryItemsEditorMenu extends MenuHolder {
         }
 
         ItemStack toAdd = hand.clone();
+        Runnable reopen = () -> new CategoryItemsEditorMenu(plugin, category).open(player);
         plugin.getChatPromptManager().prompt(player, "Enter shard price for this item:", input -> {
             try {
                 double price = Double.parseDouble(input);
@@ -87,7 +104,7 @@ public class CategoryItemsEditorMenu extends MenuHolder {
             } catch (NumberFormatException e) {
                 player.sendMessage(ColorUtil.colorize("&cInvalid price."));
             }
-            new CategoryItemsEditorMenu(plugin, category).open(player);
-        });
+            reopen.run();
+        }, reopen);
     }
 }

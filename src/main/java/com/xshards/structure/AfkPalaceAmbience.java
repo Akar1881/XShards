@@ -7,6 +7,7 @@ import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.World;
+import org.bukkit.block.Block;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
@@ -20,11 +21,24 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Powers the animated flying dark-fantasy crystal guardians, swirling portal/soul
- * particles, and atmospheric sounds inside the Grand Dark Fantasy AFK Citadel.
+ * Powers the animated flying dark-fantasy crystal guardians, big swirling particles,
+ * animated color-shifting dome stained glass, and relaxing repeating ambient music beats
+ * inside the Grand Dark Fantasy AFK Citadel.
  */
 public class AfkPalaceAmbience {
-    private static final int GUARDIAN_COUNT = 8;
+    private static final int GUARDIAN_COUNT = 12;
+    private static final Material[] DOME_COLORS = {
+            Material.PURPLE_STAINED_GLASS,
+            Material.MAGENTA_STAINED_GLASS,
+            Material.BLUE_STAINED_GLASS,
+            Material.CYAN_STAINED_GLASS,
+            Material.PINK_STAINED_GLASS
+    };
+    // Relaxing pentatonic dark-fantasy lo-fi melody pitches (float pitch multipliers)
+    private static final float[] MELODY_PITCHES = {
+            0.707f, 0.841f, 0.944f, 1.059f, 0.944f, 0.841f, 0.707f, 0.630f,
+            0.707f, 0.944f, 1.189f, 1.059f, 0.944f, 0.841f, 0.749f, 0.707f
+    };
 
     private final XShards plugin;
     private Location center;
@@ -32,6 +46,8 @@ public class AfkPalaceAmbience {
     private BukkitTask animationTask;
     private double angle = 0.0;
     private int tickCounter = 0;
+    private int musicStep = 0;
+    private int domeColorIndex = 0;
 
     public AfkPalaceAmbience(XShards plugin) {
         this.plugin = plugin;
@@ -84,21 +100,22 @@ public class AfkPalaceAmbience {
                     return;
                 }
 
-                angle += 0.06;
+                angle += 0.055;
                 tickCounter++;
 
-                // 1. Animate orbiting flying crystal guardians
+                // 1. Animate 12 orbiting flying crystal guardians across 3 rings
                 for (int i = 0; i < guardians.size(); i++) {
                     ArmorStand stand = guardians.get(i);
                     if (stand == null || !stand.isValid()) {
                         continue;
                     }
                     double offset = (2.0 * Math.PI / GUARDIAN_COUNT) * i;
-                    double radius = (i % 2 == 0) ? 14.0 : 26.0;
-                    double speed = (i % 2 == 0) ? 1.0 : -0.65;
+                    int ring = i % 3;
+                    double radius = (ring == 0) ? 12.0 : (ring == 1 ? 24.0 : 36.0);
+                    double speed = (ring == 1) ? -0.7 : 0.9;
                     double theta = angle * speed + offset;
-                    double bob = Math.sin(angle * 2.0 + offset) * 2.2;
-                    double height = (i % 2 == 0) ? 14.0 : 22.0;
+                    double bob = Math.sin(angle * 2.0 + offset) * 2.5;
+                    double height = (ring == 0) ? 13.0 : (ring == 1 ? 20.0 : 26.0);
 
                     Location target = center.clone().add(
                             Math.cos(theta) * radius,
@@ -110,40 +127,100 @@ public class AfkPalaceAmbience {
                     stand.setHeadPose(new EulerAngle(0, theta * 2, 0));
 
                     if (tickCounter % 2 == 0) {
-                        world.spawnParticle(Particle.REVERSE_PORTAL, target.clone().add(0, 1.4, 0), 3, 0.25, 0.25, 0.25, 0.02);
-                        world.spawnParticle(Particle.SOUL_FIRE_FLAME, target.clone().add(0, 1.1, 0), 1, 0.1, 0.1, 0.1, 0.01);
+                        spawnSafe(world, Particle.REVERSE_PORTAL, target.clone().add(0, 1.4, 0), 5, 0.35, 0.35, 0.35, 0.03);
+                        spawnSafe(world, Particle.SOUL_FIRE_FLAME, target.clone().add(0, 1.1, 0), 2, 0.15, 0.15, 0.15, 0.01);
                     }
                 }
 
-                // 2. Swirling central dark-fantasy vortex particles
-                double spiralX = Math.cos(angle * 2.5) * 4.5;
-                double spiralZ = Math.sin(angle * 2.5) * 4.5;
-                double spiralY = 2.0 + ((tickCounter % 80) * 0.35);
-                world.spawnParticle(Particle.DRAGON_BREATH, center.clone().add(spiralX, spiralY, spiralZ), 4, 0.2, 0.2, 0.2, 0.01);
-                world.spawnParticle(Particle.DRAGON_BREATH, center.clone().add(-spiralX, spiralY, -spiralZ), 4, 0.2, 0.2, 0.2, 0.01);
+                // 2. Big Swirling Multi-Helix Vortex Particles around the Central Obelisk
+                double spiralY = 2.0 + ((tickCounter % 90) * 0.32);
+                for (int arm = 0; arm < 3; arm++) {
+                    double armTheta = angle * 2.4 + (arm * 2.0 * Math.PI / 3.0);
+                    double sx = Math.cos(armTheta) * 5.5;
+                    double sz = Math.sin(armTheta) * 5.5;
+                    spawnSafe(world, Particle.SOUL_FIRE_FLAME, center.clone().add(sx, spiralY, sz), 3, 0.25, 0.25, 0.25, 0.02);
+                    spawnSafe(world, Particle.END_ROD, center.clone().add(-sx * 1.4, 30.0 - spiralY * 0.7, -sz * 1.4), 2, 0.2, 0.2, 0.2, 0.01);
+                }
 
+                // Expanding shockwave particle ring every 4 ticks
+                if (tickCounter % 4 == 0) {
+                    double ringR = 4.0 + ((tickCounter % 60) * 0.65);
+                    for (int p = 0; p < 12; p++) {
+                        double pt = (2.0 * Math.PI / 12.0) * p + angle;
+                        spawnSafe(world, Particle.PORTAL,
+                                center.clone().add(Math.cos(pt) * ringR, 3.0, Math.sin(pt) * ringR),
+                                3, 0.2, 0.4, 0.2, 0.08);
+                    }
+                    spawnSafe(world, Particle.END_ROD, center.clone().add(0, 18, 0), 14, 12.0, 8.0, 12.0, 0.02);
+                }
+
+                // 3. Animated Color-Shifting Stained Glass on the Upper Dome Crown (every ~2.5s)
+                if (tickCounter % 25 == 0) {
+                    animateDomeGlass(world);
+                }
+
+                // 4. Relaxing Repeating Ambient Music Beat (every 10 ticks = 0.5s beat)
                 if (tickCounter % 5 == 0) {
-                    world.spawnParticle(Particle.END_ROD, center.clone().add(0, 16, 0), 8, 6.0, 6.0, 6.0, 0.02);
-                    world.spawnParticle(Particle.PORTAL, center.clone().add(0, 4, 0), 18, 8.0, 3.0, 8.0, 0.5);
-                }
-
-                // 3. Subtle dark-fantasy ambient sounds every ~6 seconds for nearby players
-                if (tickCounter % 60 == 0) {
-                    for (Player p : world.getPlayers()) {
-                        if (p.getLocation().distanceSquared(center) <= 60 * 60) {
-                            p.playSound(p.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.35f, 0.7f);
-                        }
-                    }
-                }
-                if (tickCounter % 180 == 0) {
-                    for (Player p : world.getPlayers()) {
-                        if (p.getLocation().distanceSquared(center) <= 60 * 60) {
-                            p.playSound(p.getLocation(), Sound.BLOCK_BEACON_AMBIENT, 0.25f, 0.6f);
-                        }
-                    }
+                    playRelaxingBeat(world);
                 }
             }
         }.runTaskTimer(plugin, 20L, 2L);
+    }
+
+    private void animateDomeGlass(World world) {
+        domeColorIndex = (domeColorIndex + 1) % DOME_COLORS.length;
+        Material nextColor = DOME_COLORS[domeColorIndex];
+        int cx = center.getBlockX();
+        int cy = center.getBlockY() - 2; // base floor Y
+        int cz = center.getBlockZ();
+
+        // Shift a rotating ring of 24 stained-glass blocks on the upper dome crown (lightweight)
+        for (int i = 0; i < 24; i++) {
+            double theta = (2.0 * Math.PI / 24.0) * i + (domeColorIndex * 0.26);
+            int r = 10 + (domeColorIndex % 3) * 6;
+            int bx = cx + (int) Math.round(Math.cos(theta) * r);
+            int bz = cz + (int) Math.round(Math.sin(theta) * r);
+            int domeY = (int) Math.round(Math.sqrt(Math.max(0, (54 * 54) - (r * r))) * 0.52);
+            Block block = world.getBlockAt(bx, cy + 28 + domeY, bz);
+            if (block.getType().name().endsWith("_STAINED_GLASS")) {
+                block.setType(nextColor, false);
+            }
+        }
+    }
+
+    private void playRelaxingBeat(World world) {
+        float melodyPitch = MELODY_PITCHES[musicStep % MELODY_PITCHES.length];
+        boolean playBass = (musicStep % 4 == 0);
+        boolean playBell = (musicStep % 8 == 0);
+        musicStep++;
+
+        for (Player p : world.getPlayers()) {
+            if (p.getLocation().distanceSquared(center) <= 62 * 62) {
+                p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_HARP, 0.28f, melodyPitch);
+                if (playBass) {
+                    p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.22f, 0.5f);
+                }
+                if (playBell) {
+                    p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 0.30f, melodyPitch * 1.5f);
+                }
+            }
+        }
+    }
+
+    /**
+     * Cross-version safe particle spawner (1.17 - 26.4+).
+     * Prevents IllegalArgumentException when a particle requires extra data.
+     */
+    private void spawnSafe(World world, Particle particle, Location loc, int count,
+                           double ox, double oy, double oz, double extra) {
+        try {
+            if (particle.getDataType() == Void.class) {
+                world.spawnParticle(particle, loc, count, ox, oy, oz, extra);
+            } else if (particle.getDataType() == Float.class) {
+                world.spawnParticle(particle, loc, count, ox, oy, oz, extra, 1.0f);
+            }
+        } catch (Exception ignored) {
+        }
     }
 
     private void spawnGuardians() {
@@ -160,7 +237,8 @@ public class AfkPalaceAmbience {
             stand.setSmall(false);
             stand.setPersistent(false);
             if (stand.getEquipment() != null) {
-                Material helm = (i % 2 == 0) ? Material.AMETHYST_CLUSTER : Material.CRYING_OBSIDIAN;
+                Material helm = (i % 3 == 0) ? Material.AMETHYST_CLUSTER
+                        : (i % 3 == 1 ? Material.CRYING_OBSIDIAN : Material.END_ROD);
                 stand.getEquipment().setHelmet(new ItemStack(helm));
             }
             guardians.add(stand);

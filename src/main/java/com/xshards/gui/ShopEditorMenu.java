@@ -18,7 +18,8 @@ import java.util.Arrays;
  */
 public class ShopEditorMenu extends MenuHolder {
     private static final int CREATE_SLOT = 45;
-    private static final int SIZE_MINUS_SLOT = 48;
+    private static final int ARRANGE_SLOT = 47;
+    private static final int SIZE_MINUS_SLOT = 49;
     private static final int SIZE_PLUS_SLOT = 50;
     private static final int RESTOCK_ALL_SLOT = 53;
 
@@ -42,6 +43,8 @@ public class ShopEditorMenu extends MenuHolder {
 
         inventory.setItem(CREATE_SLOT, button(Material.EMERALD, "&a&l+ Create Category",
                 "&7Uses the item in your hand as icon", "&eClick to create a new category"));
+        inventory.setItem(ARRANGE_SLOT, button(Material.COMPASS, "&e&lArrange Category Slots",
+                "&7Drag & drop categories to any slot!", "&7Close = Save | Shift+Close = Cancel"));
         inventory.setItem(SIZE_MINUS_SLOT, button(Material.RED_CONCRETE, "&cMain Menu Size -9",
                 "&7Current size: &e" + shop.getMainMenuSize() + " slots"));
         inventory.setItem(SIZE_PLUS_SLOT, button(Material.LIME_CONCRETE, "&aMain Menu Size +9",
@@ -82,7 +85,11 @@ public class ShopEditorMenu extends MenuHolder {
                     player.sendMessage(ColorUtil.colorize("&aCreated category &e" + created.getId() + "&a!"));
                 }
                 new ShopEditorMenu(plugin).open(player);
-            });
+            }, () -> new ShopEditorMenu(plugin).open(player));
+            return;
+        }
+        if (slot == ARRANGE_SLOT) {
+            new SlotArrangeMenu(plugin, null).open(player);
             return;
         }
         if (slot == SIZE_MINUS_SLOT) {
@@ -96,8 +103,12 @@ public class ShopEditorMenu extends MenuHolder {
             return;
         }
         if (slot == RESTOCK_ALL_SLOT) {
-            shop.restockAll();
-            player.sendMessage(ColorUtil.colorize("&aAll limited shop items have been restocked!"));
+            ActionConfirmMenu.request(plugin, player, "restock", "&bConfirm Restock All",
+                    "Restock ALL limited shop items", () -> {
+                        shop.restockAll();
+                        player.sendMessage(ColorUtil.colorize("&aAll limited shop items have been restocked!"));
+                        new ShopEditorMenu(plugin).open(player);
+                    }, () -> new ShopEditorMenu(plugin).open(player));
             return;
         }
 

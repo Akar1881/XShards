@@ -90,18 +90,11 @@ public class LeaderboardMenu extends MenuHolder {
     public void populate() {
         inventory.clear();
 
-        // Optional filler glass on bottom control bar
-        String fillerName = plugin.getConfig().getString("leaderboard.filler-material", "GRAY_STAINED_GLASS_PANE");
-        Material fillerMat = Material.matchMaterial(fillerName);
-        if (fillerMat != null && fillerMat != Material.AIR) {
-            ItemStack filler = new ItemStack(fillerMat);
-            ItemMeta fm = filler.getItemMeta();
-            if (fm != null) {
-                fm.setDisplayName(" ");
-                filler.setItemMeta(fm);
-            }
+        // Optional filler item (custom Base64 item, material, or NONE)
+        ItemStack filler = resolveFillerItem();
+        if (filler != null) {
             for (int i = size - 9; i < size; i++) {
-                inventory.setItem(i, filler);
+                inventory.setItem(i, filler.clone());
             }
         }
 
@@ -182,6 +175,34 @@ public class LeaderboardMenu extends MenuHolder {
             }
             inventory.setItem(selfSlot, self);
         }
+    }
+
+    private ItemStack resolveFillerItem() {
+        String base64 = plugin.getConfig().getString("leaderboard.filler-base64", "");
+        if (base64 != null && !base64.isEmpty()) {
+            try {
+                ItemStack custom = com.xshards.util.ItemSerializer.deserialize(java.util.Base64.getDecoder().decode(base64));
+                if (custom != null && custom.getType() != Material.AIR) {
+                    return custom;
+                }
+            } catch (Exception ignored) {
+            }
+        }
+        String fillerName = plugin.getConfig().getString("leaderboard.filler-material", "GRAY_STAINED_GLASS_PANE");
+        if (fillerName == null || fillerName.equalsIgnoreCase("NONE")) {
+            return null;
+        }
+        Material mat = Material.matchMaterial(fillerName);
+        if (mat == null || mat == Material.AIR) {
+            return null;
+        }
+        ItemStack filler = new ItemStack(mat);
+        ItemMeta fm = filler.getItemMeta();
+        if (fm != null) {
+            fm.setDisplayName(" ");
+            filler.setItemMeta(fm);
+        }
+        return filler;
     }
 
     private List<LeaderboardEntry> getFilteredEntries() {

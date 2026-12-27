@@ -2,16 +2,20 @@ package com.xshards.gui;
 
 import com.xshards.XShards;
 import com.xshards.util.ColorUtil;
+import com.xshards.util.ItemSerializer;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
 import java.util.Arrays;
+import java.util.Base64;
 
 /**
  * In-game visual editor for the Leaderboard GUI (/leaderboard editor).
+ * Supports custom filler item (NONE / Default Glass / Custom Item from hand or cursor).
  */
 public class LeaderboardEditorMenu extends MenuHolder {
     private final XShards plugin;
@@ -27,7 +31,10 @@ public class LeaderboardEditorMenu extends MenuHolder {
         int size = plugin.getConfig().getInt("leaderboard.size", 36);
         String title = plugin.getConfig().getString("leaderboard.title", "&6&lShards Leaderboard");
         String defaultFilter = plugin.getConfig().getString("leaderboard.default-filter", "HIGHEST_SHARDS");
-        String filler = plugin.getConfig().getString("leaderboard.filler-material", "GRAY_STAINED_GLASS_PANE");
+        String fillerBase64 = plugin.getConfig().getString("leaderboard.filler-base64", "");
+        String fillerLabel = (fillerBase64 != null && !fillerBase64.isEmpty())
+                ? "Custom Item"
+                : plugin.getConfig().getString("leaderboard.filler-material", "GRAY_STAINED_GLASS_PANE");
 
         inventory.setItem(10, button(Material.CHEST, "&eCycle GUI Size (27-54)",
                 "&7Current: &f" + size + " slots"));
@@ -35,8 +42,11 @@ public class LeaderboardEditorMenu extends MenuHolder {
                 "&7Current: " + title));
         inventory.setItem(14, button(Material.HOPPER, "&eCycle Default Filter",
                 "&7Current: &f" + defaultFilter));
-        inventory.setItem(16, button(Material.GRAY_STAINED_GLASS_PANE, "&eToggle Bottom Bar Filler",
-                "&7Current: &f" + filler));
+        inventory.setItem(16, button(Material.GRAY_STAINED_GLASS_PANE, "&eBottom Bar Filler",
+                "&7Current: &f" + fillerLabel,
+                "",
+                "&aLeft-Click (with item in hand): &7Set Custom Filler",
+                "&bRight-Click: &7Toggle NONE / Default Glass"));
         inventory.setItem(22, button(Material.EMERALD, "&aPreview Leaderboard",
                 "&7Click to open the leaderboard"));
     }
@@ -59,6 +69,7 @@ public class LeaderboardEditorMenu extends MenuHolder {
         }
         Player player = (Player) event.getWhoClicked();
         int slot = event.getRawSlot();
+        Runnable reopen = () -> new LeaderboardEditorMenu(plugin).open(player);
 
         switch (slot) {
             case 10: {
@@ -73,8 +84,8 @@ public class LeaderboardEditorMenu extends MenuHolder {
                 plugin.getChatPromptManager().prompt(player, "Enter new leaderboard GUI title:", input -> {
                     plugin.getConfig().set("leaderboard.title", input);
                     plugin.saveConfig();
-                    new LeaderboardEditorMenu(plugin).open(player);
-                });
+                    reopen.run();
+                }, reopen);
                 break;
             case 14: {
                 LeaderboardMenu.FilterMode cur = LeaderboardMenu.FilterMode.fromName(
@@ -85,11 +96,26 @@ public class LeaderboardEditorMenu extends MenuHolder {
                 break;
             }
             case 16: {
-                String cur = plugin.getConfig().getString("leaderboard.filler-material", "GRAY_STAINED_GLASS_PANE");
-                String next = cur.equalsIgnoreCase("NONE") ? "GRAY_STAINED_GLASS_PANE" : "NONE";
-                plugin.getConfig().set("leaderboard.filler-material", next);
-                plugin.saveConfig();
-                populate();
+                if (event.getClick() == ClickType.RIGHT || event.getClick() == ClickType.SHIFT_RIGHT) {
+                    plugin.getConfig().set("leaderboard.filler-base64", "");
+                    String cur = plugin.getConfig().getString("leaderboard.filler-material", "GRAY_STAINED_GLASS_PANE");
+                    String next = cur.equalsIgnoreCase("NONE") ? "GRAY_STAINED_GLASS_PANE" : "NONE";
+                    plugin.getConfig().set("leaderboard.filler-material", next);
+                    plugin.saveConfig();
+                    populate();
+                } else {
+                    ItemStack hand = player.getInventory().getItemInMainHand();
+                    if (hand != null && hand.getType() != Material.AIR) {
+                        String encoded = Base64.getEncoder().encodeToString(ItemSerializer.serialize(hand.clone()));
+                        plugin.getConfig().set("leaderboard.filler-base64", encoded);
+                        plugin.getConfig().set("leaderboard.filler-material", hand.getType().name());
+                        plugin.saveConfig();
+                        player.sendMessage(ColorUtil.colorize("&aSet custom leaderboard filler item to &e" + hand.getType().name() + "&a!"));
+                        populate();
+                    } else {
+                        player.sendMessage(ColorUtil.colorize("&eHold a custom item in your hand and Left-Click, or Right-Click to toggle NONE/Glass!"));
+                    }
+                }
                 break;
             }
             case 22:

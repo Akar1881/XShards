@@ -15,7 +15,8 @@ public class ShopItem {
     // Stock system (-1 = unlimited)
     private int maxStock = -1;
     private int currentStock = -1;
-    // Auto-restock interval in minutes (0 = disabled)
+    // Auto-restock (optional, disabled by default)
+    private boolean autoRestockEnabled = false;
     private int restockIntervalMinutes = 0;
     private long lastRestockTime = 0L;
 
@@ -99,6 +100,17 @@ public class ShopItem {
         }
     }
 
+    public boolean isAutoRestockEnabled() {
+        return autoRestockEnabled;
+    }
+
+    public void setAutoRestockEnabled(boolean autoRestockEnabled) {
+        this.autoRestockEnabled = autoRestockEnabled;
+        if (autoRestockEnabled && this.lastRestockTime == 0L) {
+            this.lastRestockTime = System.currentTimeMillis();
+        }
+    }
+
     public int getRestockIntervalMinutes() {
         return restockIntervalMinutes;
     }
@@ -119,7 +131,7 @@ public class ShopItem {
     }
 
     public boolean needsAutoRestock(long nowMs) {
-        if (isUnlimited() || restockIntervalMinutes <= 0) {
+        if (!autoRestockEnabled || isUnlimited() || restockIntervalMinutes <= 0) {
             return false;
         }
         if (currentStock >= maxStock) {

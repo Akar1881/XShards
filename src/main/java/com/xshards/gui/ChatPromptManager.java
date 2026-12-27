@@ -16,40 +16,58 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
 /**
- * Captures single-line chat input from admins editing shop settings in-game.
+ * Captures single-line chat input from admins editing shop/leaderboard settings.
+ * Always reopens the previous GUI when cancelled.
  */
 public class ChatPromptManager implements Listener {
     private final XShards plugin;
-    private final Map<UUID, Consumer<String>> prompts = new ConcurrentHashMap<>();
+    private final Map<UUID, PromptEntry> prompts = new ConcurrentHashMap<>();
 
     public ChatPromptManager(XShards plugin) {
         this.plugin = plugin;
     }
 
     public void prompt(Player player, String message, Consumer<String> onInput) {
+        prompt(player, message, onInput, null);
+    }
+
+    public void prompt(Player player, String message, Consumer<String> onInput, Runnable onCancel) {
         player.closeInventory();
-        prompts.put(player.getUniqueId(), onInput);
-        player.sendMessage(ColorUtil.colorize("&6[Shop Editor] &e" + message + " &7(Type &ccancel &7to abort)"));
+        prompts.put(player.getUniqueId(), new PromptEntry(onInput, onCancel));
+        player.sendMessage(ColorUtil.colorize("&6[Editor] &e" + message + " &7(Type &ccancel &7to return)"));
     }
 
     @EventHandler(priority = EventPriority.LOWEST)
     public void onChat(AsyncPlayerChatEvent event) {
         Player player = event.getPlayer();
-        Consumer<String> callback = prompts.remove(player.getUniqueId());
-        if (callback == null) {
+        PromptEntry entry = prompts.remove(player.getUniqueId());
+        if (entry == null) {
             return;
         }
         event.setCancelled(true);
         String msg = event.getMessage().trim();
         if (msg.equalsIgnoreCase("cancel")) {
             player.sendMessage(ColorUtil.colorize("&cCancelled."));
+            if (entry.onCancel != null) {
+                Bukkit.getScheduler().runTask(plugin, entry.onCancel);
+            }
             return;
         }
-        Bukkit.getScheduler().runTask(plugin, () -> callback.accept(msg));
+        Bukkit.getScheduler().runTask(plugin, () -> entry.onInput.accept(msg));
     }
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         prompts.remove(event.getPlayer().getUniqueId());
+    }
+
+    private static class PromptEntry {
+        final Consumer<String> onInput;
+        final Runnable onCancel;
+
+        PromptEntry(Consumer<String> onInput, Runnable onCancel) {
+            this.onInput = onInput;
+            this.onCancel = onCancel;
+        }
     }
 }

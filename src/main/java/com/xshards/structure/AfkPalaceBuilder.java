@@ -265,7 +265,7 @@ public class AfkPalaceBuilder {
             }
         }
 
-        // 4. Inner Ring of 16 Soul-Fire Braziers & Tall Obsidian Columns
+        // 4. Inner Ring of 16 Soul-Fire Braziers, Tall Obsidian Columns & Hanging Soul Chandeliers
         for (int i = 0; i < 16; i++) {
             double theta = (Math.PI / 8.0) * i;
             int bx = cx + (int) Math.round(Math.cos(theta) * 20);
@@ -274,6 +274,13 @@ public class AfkPalaceBuilder {
             ops.add(new BlockOp(bx, cy + 2, bz, Material.SOUL_SOIL));
             ops.add(new BlockOp(bx, cy + 3, bz, Material.SOUL_FIRE));
 
+            // Glowing amethyst crystal spikes erupting around the outer floor ring
+            int ax = cx + (int) Math.round(Math.cos(theta) * 26);
+            int az = cz + (int) Math.round(Math.sin(theta) * 26);
+            for (int sy = 1; sy <= 5; sy++) {
+                ops.add(new BlockOp(ax, cy + sy, az, sy == 5 ? Material.AMETHYST_CLUSTER : Material.AMETHYST_BLOCK));
+            }
+
             if (i % 2 == 0) {
                 int px = cx + (int) Math.round(Math.cos(theta) * 31);
                 int pz = cz + (int) Math.round(Math.sin(theta) * 31);
@@ -281,6 +288,17 @@ public class AfkPalaceBuilder {
                     ops.add(new BlockOp(px, cy + y, pz,
                             (y % 9 == 0) ? Material.CRYING_OBSIDIAN : Material.POLISHED_BLACKSTONE_BRICKS));
                 }
+                // Hanging soul-lantern chandelier suspended from dome
+                int chX = cx + (int) Math.round(Math.cos(theta) * 16);
+                int chZ = cz + (int) Math.round(Math.sin(theta) * 16);
+                for (int cyChain = 26; cyChain <= 36; cyChain++) {
+                    ops.add(new BlockOp(chX, cy + cyChain, chZ, Material.CHAIN));
+                }
+                ops.add(new BlockOp(chX, cy + 25, chZ, Material.GILDED_BLACKSTONE));
+                ops.add(new BlockOp(chX + 1, cy + 25, chZ, Material.SOUL_LANTERN));
+                ops.add(new BlockOp(chX - 1, cy + 25, chZ, Material.SOUL_LANTERN));
+                ops.add(new BlockOp(chX, cy + 25, chZ + 1, Material.SOUL_LANTERN));
+                ops.add(new BlockOp(chX, cy + 25, chZ - 1, Material.SOUL_LANTERN));
             }
         }
 
