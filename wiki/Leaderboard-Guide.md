@@ -1,6 +1,6 @@
 # 🏆 Leaderboard & Filter Editor Guide
 
-![Leaderboard Showcase](../assets/Screenshot%202026-12-27%20195125.png)
+![Leaderboard GUI Layout](diagrams/leaderboard-gui.svg)
 
 ```mermaid
 flowchart LR

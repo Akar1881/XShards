@@ -2,7 +2,9 @@
 
 Everything in the XShards Shop is stored in **SQLite / MySQL** and can be built 100% visually in-game using **`/store editor`**.
 
-![Shop Editor Showcase](../assets/Screenshot%202026-12-27%20195117.png)
+![Shop Editor GUI Layout](diagrams/shop-editor-gui.svg)
+
+![Bulk Buy Menu Layout](diagrams/bulk-buy-gui.svg)
 
 ```mermaid
 flowchart TD

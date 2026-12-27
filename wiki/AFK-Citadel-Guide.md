@@ -1,7 +1,5 @@
 # 🏰 AFK Mode & Dark Fantasy Citadel Guide
 
-![Grand Dark Fantasy AFK Citadel](../assets/2026-12-27_21.02.13.png)
-
 ```mermaid
 flowchart LR
     P["Player runs /afk"] --> CD["5s Countdown (Bypass with Perm)"]
