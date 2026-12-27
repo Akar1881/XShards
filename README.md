@@ -5,6 +5,7 @@
 **The Modern, All-in-One Shard Economy, Categorized Shop, AFK Citadel & Leaderboard Plugin**  
 *Built for Spigot, Paper & Purpur **1.17 – 1.21+ / 26.4+***
 
+[![Modrinth Downloads](https://img.shields.io/modrinth/dt/xshards?style=for-the-badge&logo=modrinth&label=Modrinth%20Downloads&color=00AF5C)](https://modrinth.com/plugin/xshards/versions)
 [![Java](https://img.shields.io/badge/Java-17%2B-orange?style=for-the-badge&logo=openjdk)](https://adoptium.net/)
 [![Minecraft](https://img.shields.io/badge/Minecraft-1.17--26.4%2B-brightgreen?style=for-the-badge&logo=minecraft)](https://papermc.io/)
 [![License](https://img.shields.io/badge/License-GPLv3-blue?style=for-the-badge)](LICENSE)
@@ -75,7 +76,7 @@ Check out the complete step-by-step guides in the [`wiki/`](wiki/Home.md) folder
 
 ## 📦 Installation
 
-1. Download **`XShards-2.0.0.jar`** from [Releases](https://github.com/Akar1881/XShards/releases).
+1. Download **`XShards-2.0.0.jar`** from [Modrinth](https://modrinth.com/plugin/xshards/versions).
 2. Drop it into your server's `plugins/` folder (Java 17+ required).
 3. Start your server and configure `config.yml`, `messages.yml`, and `commands.yml`.
 4. Run `/xshards reload` to apply changes live!

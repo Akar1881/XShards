@@ -1,6 +1,12 @@
 # 💎 Welcome to the XShards v2.0.0 Wiki
 
+[![Modrinth Downloads](https://img.shields.io/modrinth/dt/xshards?style=for-the-badge&logo=modrinth&label=Modrinth%20Downloads&color=00AF5C)](https://modrinth.com/plugin/xshards/versions)
+
 XShards is a complete shard economy suite for **Spigot, Paper & Purpur (1.17 – 1.21+ / 26.4+)**.
+
+## 📦 Installation
+1. Download the latest **`XShards.jar`** from [Modrinth](https://modrinth.com/plugin/xshards/versions).
+2. Drop it into your server's `plugins/` folder (Java 17+ required) and restart.
 
 ## 📚 Wiki Pages
 
