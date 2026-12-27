@@ -1,108 +1,81 @@
-# XShards v2.0.0
+<div align="center">
 
-A modern, lightweight, and bug-free shard economy plugin for **Spigot, Paper, and Purpur (1.17 – 1.21+)** featuring a customizable GUI shop, AFK rewards, daily login streaks, player-to-player transfers, cached leaderboards, PlaceholderAPI support, and optional Vault integration.
+# 💎 XShards v2.0.0
 
----
+**The Modern, All-in-One Shard Economy, Categorized Shop, AFK Citadel & Leaderboard Plugin**  
+*Built for Spigot, Paper & Purpur **1.17 – 1.21+ / 26.4+***
 
-## Key Features
+[![Java](https://img.shields.io/badge/Java-17%2B-orange?style=for-the-badge&logo=openjdk)](https://adoptium.net/)
+[![Minecraft](https://img.shields.io/badge/Minecraft-1.17--26.4%2B-brightgreen?style=for-the-badge&logo=minecraft)](https://papermc.io/)
+[![License](https://img.shields.io/badge/License-GPLv3-blue?style=for-the-badge)](LICENSE)
+[![Build](https://img.shields.io/github/actions/workflow/status/Akar1881/XShards/build.yml?style=for-the-badge&label=CI%20Build)](https://github.com/Akar1881/XShards/actions)
 
-- **Shard Economy**: Thread-safe in-memory balance cache with async **SQLite (WAL)** or **MySQL (HikariCP)** persistence and automatic schema migrations.
-- **Categorized & Scheduled Shard Shop (`/store` & `/store editor`)**:
-  - Custom main shop menu (9–54 slots) with unlimited custom categories, each with its own size (9–54), icon, lore, and optional **start/end date schedule** (e.g., Christmas-only category!).
-  - **Limited Stock & Auto-Restock**: Set per-item max stock (e.g. `1000`), automatic Out-of-Stock blocking, manual `/store restock`, and configurable auto-restock intervals.
-  - **In-Game Visual Shop Editor (`/store editor`)**: Create categories, add/edit items, set prices, stocks, auto-restock timers, and event schedules entirely in-game via GUIs — or edit `shops.yml`.
-- **Dynamic Custom Commands (`commands.yml`)**:
-  - Turn any XShards command or subcommand into your own dedicated top-level command (e.g., `/christmassales` → `/store christmas`, `/shardbal` → `/shards balance`).
-- **Built-in Grand AFK Palace Mansion (`/xshards place afkpalace`)**:
-  - Lag-free batched generator that builds a massive 65×65×34 decorated AFK Palace Mansion right in front of you (fits 1,000+ players) with `/xshards place undo` and exact center coordinates for `/setafk`.
-- **Shard Transfers (`/transfer`, `/shardspay`, `/shards pay`)**:
-  - Interactive confirmation GUI, min/max limits, and balance validation.
-- **Multiple Earning Methods**:
-  - **Playtime Rewards**: Configurable interval and amount.
-  - **PvP Kill Rewards**: Per-victim cooldown to prevent kill farming.
-  - **AFK Mode (`/afk`)**: Persistent AFK location, movement-checked countdown BossBar, ActionBar timer, damage/interaction protection, and automatic return on exit or restart.
-  - **Daily Login Rewards**: Configurable streak multipliers (`easy`, `mid`, `hard`) with multiplier cap.
-- **Cached Leaderboard (`/leaderboard`)**:
-  - Async-refreshed top 100 cache so holograms and GUIs never lag the server.
-  - Cleanly toggleable via `leaderboard.enabled`.
-- **Integrations & Developer API**:
-  - **PlaceholderAPI**: Player and server-wide (hologram) placeholders.
-  - **Vault (Optional)**: Can register as a Vault Economy provider for plugins like UltraCosmetics.
-  - **Java API**: Simple `XShardsAPI` for third-party plugins.
+![Grand Dark Fantasy AFK Citadel](assets/2026-12-27_21.02.13.png)
+
+</div>
 
 ---
 
-## Requirements
+## ✨ Why XShards v2.0?
 
-- **Minecraft Server**: Spigot, Paper, or Purpur **1.17 – 1.21+**
-- **Java**: Java **17** or newer
-- **Optional**: [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/), [Vault](https://www.spigotmc.org/resources/vault.34315/)
+- **💎 Fast SQLite & MySQL Storage** — Powered by **HikariCP** with automatic schema migrations. Zero YAML clutter: all player balances, shop categories, items, stocks, streaks, and AFK data live cleanly in your database.
+- **🏪 Categorized, Limited-Stock & Scheduled Shop (`/store`)**
+  - Custom main menu (9–54 slots) with unlimited categories, custom icons, and **event date schedules** (e.g., Christmas-only categories!).
+  - **Left-Click = Buy 1** | **Right-Click = Bulk Buy Menu** (`-64`..`+64` with strict stock cap enforcement).
+  - **Exact Custom Item Support**: Add any custom/modded/enchanted item — delivered 100% untouched on purchase. Original name & lore stay hidden in the shop until players **Hold SHIFT** to inspect!
+  - **100% In-Game Visual Shop Editor (`/store editor`)**: Click any item in your inventory to add it, **Drag & Drop** slot arranger, **Hypixel-style Sign Input**, visual **Drag-and-Drop Lore Editor** with blank-line spacers, optional **Auto-Restock**, and **5-second safety confirmations**.
+- **🏰 Built-in Colossal Dark Fantasy AFK Citadel (`/xshards place afkpalace`)**
+  - Spawns a **109×109×58** circular obsidian & amethyst fortress with **3 tiered floors**, **4 curved half-slab staircases**, **12 orbiting flying crystal guardians**, **animated color-shifting stained-glass dome**, **relaxing repeating ambient music beats**, and **100% peaceful anti-grief / anti-escape AFK protection** (+ `/imstuck`).
+- **🏆 Customizable & Filterable Leaderboard (`/leaderboard` & `/leaderboard editor`)**
+  - Filter live between **Highest Shards**, **Online Players Only**, **Highest Daily Streak**, and **Lowest Shards** with custom filler items.
+- **⚡ Dynamic Custom Commands (`commands.yml`)**
+  - Turn any subcommand or shop category into a dedicated top-level command (e.g. `/christmassales` → `/store christmas`) and toggle any built-in command on/off.
+- **🔌 PlaceholderAPI, Vault & Developer API** — Ready for holograms, scoreboards, and third-party plugins.
 
 ---
 
-## Installation & Setup
+## 📸 Screenshots
 
-1. Download `XShards-2.0.0.jar` (or build from source with `mvn clean package`).
-2. Drop the JAR into your server's `plugins/` folder.
-3. Start or restart your server.
-4. Edit `plugins/XShards/config.yml` and `plugins/XShards/messages.yml` to customize settings.
-5. Run `/xshards reload` to apply changes without restarting.
+| Dark Fantasy AFK Citadel | Shop & GUI Showcase |
+| :---: | :---: |
+| ![Citadel](assets/2026-12-27_21.02.13.png) | ![Showcase 1](assets/Screenshot%202026-12-27%20195117.png) |
+| ![Showcase 2](assets/Screenshot%202026-12-27%20195125.png) | ![Showcase 3](assets/Screenshot%202026-12-27%20195137.png) |
 
-### Building from Source
+---
 
-```bash
-git clone https://github.com/Akar1881/XShards.git
-cd XShards
-mvn clean package
+## 🗺️ How Everything Connects
+
+```mermaid
+flowchart LR
+    P[Player] -->|/shards, /afk, /daily| E[Earn Shards]
+    E -->|SQLite / MySQL| DB[(HikariCP Database)]
+    P -->|/store or /christmassales| S[Categorized Shop]
+    S -->|Left-Click| B1[Single Buy]
+    S -->|Right-Click| B2[Bulk Buy Menu]
+    P -->|/leaderboard| L[Filterable Leaderboard]
+    A[Admin] -->|/store editor| SE[Visual Shop & Lore Editor]
+    A -->|/leaderboard editor| LE[Leaderboard Editor]
+    A -->|/xshards place afkpalace| C[Dark Fantasy AFK Citadel]
 ```
 
-The shaded plugin JAR will be generated at `target/XShards-2.0.0.jar`.
+---
+
+## 📚 Full Documentation & Wiki
+
+Check out the complete step-by-step guides in the [`wiki/`](wiki/Home.md) folder:
+- 📖 [Wiki Home & Quick Start](wiki/Home.md)
+- 🏪 [Shop Editor, Stock & Scheduling Guide](wiki/Shop-Editor-Guide.md)
+- 🏆 [Leaderboard & Filter Editor Guide](wiki/Leaderboard-Guide.md)
+- ⚡ [Custom Commands (`commands.yml`) Guide](wiki/Custom-Commands-Guide.md)
+- 🏰 [AFK Mode & Dark Fantasy Citadel Guide](wiki/AFK-Citadel-Guide.md)
+- 🔐 [Permissions (LuckPerms) & Configuration](wiki/Permissions-and-Config.md)
+- 💻 [Developer API](docs/API.md)
 
 ---
 
-## Quick Command Reference
+## 📦 Installation
 
-| Command | Aliases | Description | Permission |
-| :--- | :--- | :--- | :--- |
-| `/shards` | `/shard` | Check your shard balance | `xshards.use` |
-| `/shards pay <player> <amount>` | `/transfer`, `/shardspay` | Send shards to another player | `xshards.transfer` |
-| `/store` | `/shardshop`, `/sshop` | Open the shard shop | `xshards.shop` |
-| `/leaderboard [page]` | `/shardstop`, `/lb` | View the top shard holders | `xshards.leaderboard` |
-| `/afk` / `/quitafk` | — | Enter or exit AFK mode | `xshards.use` |
-| `/shards <give\|remove\|set> <player> <amount>` | — | Modify a player's shards (Console & In-game) | `xshards.admin` |
-| `/store add <slot> <price>` | — | Add held item to the shop | `xshards.admin` |
-| `/store edit <slot> <price>` | — | Change item price | `xshards.admin` |
-| `/store editname <slot> <name>` | — | Set custom item display name | `xshards.admin` |
-| `/store editlore <slot> <l1\|l2>` | — | Set custom item lore (`\|` = newline) | `xshards.admin` |
-| `/store remove <slot>` | — | Remove item from the shop | `xshards.admin` |
-| `/setafk` / `/afkremove` | — | Set or remove the AFK area | `xshards.admin` |
-| `/xshards <reload\|help\|info>` | — | Reload config or view plugin info | `xshards.admin` |
-
----
-
-## PlaceholderAPI Placeholders
-
-| Placeholder | Description |
-| :--- | :--- |
-| `%xshards_shards%` | Player's current shard balance |
-| `%xshards_playershards%` | Alias for `%xshards_shards%` (backwards-compatible) |
-| `%xshards_shards_formatted%` | Comma-formatted shard balance (e.g. `1,250`) |
-| `%xshards_rank%` | Player's current leaderboard rank |
-| `%xshards_streak%` | Player's current daily login streak |
-| `%xshards_top_name_<rank>%` | Name of the player at `<rank>` (works in holograms!) |
-| `%xshards_top_shards_<rank>%` | Shard count of the player at `<rank>` |
-
----
-
-## Documentation
-
-- [Commands & Permissions](docs/COMMANDS.md)
-- [Configuration Guide](docs/CONFIGURATION.md)
-- [Developer API & Integrations](docs/API.md)
-- [Changelog](CHANGELOG.md)
-
----
-
-## License
-
-Licensed under the GNU General Public License v3.0. See [LICENSE](LICENSE) for details.
+1. Download **`XShards-2.0.0.jar`** from [Releases](https://github.com/Akar1881/XShards/releases).
+2. Drop it into your server's `plugins/` folder (Java 17+ required).
+3. Start your server and configure `config.yml`, `messages.yml`, and `commands.yml`.
+4. Run `/xshards reload` to apply changes live!

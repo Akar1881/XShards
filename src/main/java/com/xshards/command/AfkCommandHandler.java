@@ -39,6 +39,20 @@ public class AfkCommandHandler implements CommandExecutor {
                 plugin.getAfkManager().exitAfk(player, false);
                 return true;
 
+            case "imstuck":
+                if (!plugin.getAfkManager().isAfk(player.getUniqueId())) {
+                    plugin.getMessageManager().send(player, "afk.not-in-afk");
+                    return true;
+                }
+                org.bukkit.Location afkLoc = plugin.getAfkManager().getAfkLocation();
+                if (afkLoc != null && afkLoc.getWorld() != null) {
+                    player.teleport(afkLoc);
+                    player.sendMessage(com.xshards.util.ColorUtil.colorize("&aTeleported you back to the AFK landing spot!"));
+                } else {
+                    plugin.getMessageManager().send(player, "afk.no-location");
+                }
+                return true;
+
             case "setafk":
                 if (!player.hasPermission("xshards.admin")) {
                     plugin.getMessageManager().send(player, "command.no-permission");

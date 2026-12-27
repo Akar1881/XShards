@@ -63,6 +63,7 @@ public class XShards extends JavaPlugin {
         registerListeners();
         registerHooks();
         this.customCommandManager = new CustomCommandManager(this);
+        getServer().getPluginManager().registerEvents(customCommandManager, this);
 
         XShardsAPI.init(this);
         getLogger().info("XShards v" + getDescription().getVersion() + " enabled successfully!");
@@ -114,6 +115,7 @@ public class XShards extends JavaPlugin {
         AfkCommandHandler afkCmd = new AfkCommandHandler(this);
         bindCommand("afk", afkCmd, null);
         bindCommand("quitafk", afkCmd, null);
+        bindCommand("imstuck", afkCmd, null);
         bindCommand("setafk", afkCmd, null);
         bindCommand("afkremove", afkCmd, null);
 

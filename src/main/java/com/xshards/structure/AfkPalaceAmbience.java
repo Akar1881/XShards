@@ -103,6 +103,9 @@ public class AfkPalaceAmbience {
                 angle += 0.055;
                 tickCounter++;
 
+                boolean particlesOn = plugin.getConfig().getBoolean("afk-palace.particles-enabled", true);
+                boolean musicOn = plugin.getConfig().getBoolean("afk-palace.music-enabled", true);
+
                 // 1. Animate 12 orbiting flying crystal guardians across 3 rings
                 for (int i = 0; i < guardians.size(); i++) {
                     ArmorStand stand = guardians.get(i);
@@ -126,24 +129,26 @@ public class AfkPalaceAmbience {
                     stand.teleport(target);
                     stand.setHeadPose(new EulerAngle(0, theta * 2, 0));
 
-                    if (tickCounter % 2 == 0) {
+                    if (particlesOn && tickCounter % 2 == 0) {
                         spawnSafe(world, Particle.REVERSE_PORTAL, target.clone().add(0, 1.4, 0), 5, 0.35, 0.35, 0.35, 0.03);
                         spawnSafe(world, Particle.SOUL_FIRE_FLAME, target.clone().add(0, 1.1, 0), 2, 0.15, 0.15, 0.15, 0.01);
                     }
                 }
 
                 // 2. Big Swirling Multi-Helix Vortex Particles around the Central Obelisk
-                double spiralY = 2.0 + ((tickCounter % 90) * 0.32);
-                for (int arm = 0; arm < 3; arm++) {
-                    double armTheta = angle * 2.4 + (arm * 2.0 * Math.PI / 3.0);
-                    double sx = Math.cos(armTheta) * 5.5;
-                    double sz = Math.sin(armTheta) * 5.5;
-                    spawnSafe(world, Particle.SOUL_FIRE_FLAME, center.clone().add(sx, spiralY, sz), 3, 0.25, 0.25, 0.25, 0.02);
-                    spawnSafe(world, Particle.END_ROD, center.clone().add(-sx * 1.4, 30.0 - spiralY * 0.7, -sz * 1.4), 2, 0.2, 0.2, 0.2, 0.01);
+                if (particlesOn) {
+                    double spiralY = 2.0 + ((tickCounter % 90) * 0.32);
+                    for (int arm = 0; arm < 3; arm++) {
+                        double armTheta = angle * 2.4 + (arm * 2.0 * Math.PI / 3.0);
+                        double sx = Math.cos(armTheta) * 5.5;
+                        double sz = Math.sin(armTheta) * 5.5;
+                        spawnSafe(world, Particle.SOUL_FIRE_FLAME, center.clone().add(sx, spiralY, sz), 3, 0.25, 0.25, 0.25, 0.02);
+                        spawnSafe(world, Particle.END_ROD, center.clone().add(-sx * 1.4, 30.0 - spiralY * 0.7, -sz * 1.4), 2, 0.2, 0.2, 0.2, 0.01);
+                    }
                 }
 
                 // Expanding shockwave particle ring every 4 ticks
-                if (tickCounter % 4 == 0) {
+                if (particlesOn && tickCounter % 4 == 0) {
                     double ringR = 4.0 + ((tickCounter % 60) * 0.65);
                     for (int p = 0; p < 12; p++) {
                         double pt = (2.0 * Math.PI / 12.0) * p + angle;
@@ -173,7 +178,7 @@ public class AfkPalaceAmbience {
                 }
 
                 // 4. Relaxing Repeating Ambient Music Beat (every 10 ticks = 0.5s beat)
-                if (tickCounter % 5 == 0) {
+                if (musicOn && tickCounter % 5 == 0) {
                     playRelaxingBeat(world);
                 }
             }
@@ -208,7 +213,7 @@ public class AfkPalaceAmbience {
         musicStep++;
 
         for (Player p : world.getPlayers()) {
-            if (p.getLocation().distanceSquared(center) <= 62 * 62) {
+            if (!p.hasPermission("xshards.afk.nomusic") && p.getLocation().distanceSquared(center) <= 62 * 62) {
                 p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_HARP, 0.28f, melodyPitch);
                 if (playBass) {
                     p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.22f, 0.5f);

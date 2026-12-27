@@ -31,6 +31,9 @@ commands:
   quitafk:
     description: Exit AFK mode
     usage: /<command>
+  imstuck:
+    description: Teleport back to the AFK landing spot if stuck
+    usage: /<command>
   setafk:
     description: Set the server AFK location
     usage: /<command>
@@ -54,6 +57,15 @@ permissions:
   xshards.leaderboard:
     description: View the shards leaderboard
     default: true
+  xshards.bypass.confirm:
+    description: Bypass safety confirmation delays
+    default: false
+  xshards.bypass.afkcountdown:
+    description: Bypass the AFK teleport countdown
+    default: false
+  xshards.afk.nomusic:
+    description: Mute the AFK Citadel ambient music
+    default: false
   xshards.admin:
     description: Full administrative access to XShards
     default: op

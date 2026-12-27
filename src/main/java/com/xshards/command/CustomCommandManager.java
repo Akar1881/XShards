@@ -9,25 +9,31 @@ import org.bukkit.command.defaults.BukkitCommand;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 
 import java.io.File;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.logging.Level;
 
 /**
  * Dynamically registers custom single-word commands from commands.yml into
- * Bukkit's CommandMap, forwarding them to any XShards command + arguments
- * (e.g., /christmassales -> /store christmas).
+ * Bukkit's CommandMap and enforces built-in-commands enable/disable toggles.
  */
-public class CustomCommandManager {
+public class CustomCommandManager implements Listener {
     private final XShards plugin;
     private final File file;
     private final List<String> registeredNames = new ArrayList<>();
+    private final Set<String> disabledBuiltIns = new HashSet<>();
 
     public CustomCommandManager(XShards plugin) {
         this.plugin = plugin;
@@ -49,6 +55,16 @@ public class CustomCommandManager {
         }
 
         YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
+        disabledBuiltIns.clear();
+        ConfigurationSection builtInSec = yaml.getConfigurationSection("built-in-commands");
+        if (builtInSec != null) {
+            for (String key : builtInSec.getKeys(false)) {
+                if (!builtInSec.getBoolean(key + ".enabled", true)) {
+                    disabledBuiltIns.add(key.toLowerCase());
+                }
+            }
+        }
+
         ConfigurationSection section = yaml.getConfigurationSection("custom-commands");
         if (section == null) {
             return;
@@ -111,6 +127,25 @@ public class CustomCommandManager {
             player.updateCommands();
         }
         plugin.getLogger().info("Registered " + registeredNames.size() + " custom command(s) from commands.yml.");
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onPlayerCommand(PlayerCommandPreprocessEvent event) {
+        if (disabledBuiltIns.isEmpty()) {
+            return;
+        }
+        String raw = event.getMessage().trim();
+        if (!raw.startsWith("/")) {
+            return;
+        }
+        String label = raw.substring(1).split(" ")[0].toLowerCase();
+        if (label.contains(":")) {
+            label = label.substring(label.indexOf(':') + 1);
+        }
+        if (disabledBuiltIns.contains(label)) {
+            event.setCancelled(true);
+            plugin.getMessageManager().send(event.getPlayer(), "command.feature-disabled");
+        }
     }
 
     @SuppressWarnings("unchecked")

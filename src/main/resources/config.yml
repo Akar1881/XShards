@@ -113,6 +113,11 @@ leaderboard:
   # How often (in seconds) the cached leaderboard refreshes from the database
   cache-refresh-seconds: 30
 
+# AFK Palace Ambience Settings
+afk-palace:
+  music-enabled: true
+  particles-enabled: true
+
 # Safety Confirmations & Countdown Delays
 confirmations:
   delete-enabled: true

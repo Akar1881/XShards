@@ -163,7 +163,9 @@ public class AfkManager {
             }
         }
 
-        int countdown = Math.max(0, plugin.getConfig().getInt("earning.afk.countdown-seconds", 5));
+        int countdown = player.hasPermission("xshards.bypass.afkcountdown")
+                ? 0
+                : Math.max(0, plugin.getConfig().getInt("earning.afk.countdown-seconds", 5));
         if (countdown == 0) {
             enterAfk(player);
             return;

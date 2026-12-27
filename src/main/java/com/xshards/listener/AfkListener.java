@@ -81,7 +81,8 @@ public class AfkListener implements Listener {
             return;
         }
         String lower = event.getMessage().toLowerCase().trim();
-        if (lower.equals("/quitafk") || lower.startsWith("/quitafk ")) {
+        if (lower.equals("/quitafk") || lower.startsWith("/quitafk ")
+                || lower.equals("/imstuck") || lower.startsWith("/imstuck ")) {
             return;
         }
         event.setCancelled(true);

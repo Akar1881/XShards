@@ -42,7 +42,7 @@ public class ActionConfirmMenu extends MenuHolder {
                                String title, String actionLabel,
                                Runnable onConfirm, Runnable onCancel) {
         boolean enabled = plugin.getConfig().getBoolean("confirmations." + configPrefix + "-enabled", true);
-        if (!enabled) {
+        if (!enabled || player.hasPermission("xshards.bypass.confirm")) {
             onConfirm.run();
             return;
         }
