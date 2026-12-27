@@ -75,6 +75,33 @@ public class SchemaMigrator {
                 + "multiplier DOUBLE NOT NULL DEFAULT 1.0, "
                 + "stage VARCHAR(20) NOT NULL DEFAULT 'easy'"
                 + ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;");
+
+        stmt.execute("CREATE TABLE IF NOT EXISTS shop_categories ("
+                + "id VARCHAR(64) PRIMARY KEY, "
+                + "display_name VARCHAR(256) NOT NULL, "
+                + "title VARCHAR(256) NOT NULL, "
+                + "slot INT NOT NULL, "
+                + "size INT NOT NULL DEFAULT 27, "
+                + "icon_data MEDIUMBLOB NOT NULL, "
+                + "lore LONGTEXT, "
+                + "start_date VARCHAR(32), "
+                + "end_date VARCHAR(32)"
+                + ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;");
+
+        stmt.execute("CREATE TABLE IF NOT EXISTS shop_category_items ("
+                + "category_id VARCHAR(64) NOT NULL, "
+                + "slot INT NOT NULL, "
+                + "item_data MEDIUMBLOB NOT NULL, "
+                + "price DOUBLE NOT NULL, "
+                + "display_name VARCHAR(256), "
+                + "lore LONGTEXT, "
+                + "max_stock INT NOT NULL DEFAULT -1, "
+                + "current_stock INT NOT NULL DEFAULT -1, "
+                + "auto_restock BOOLEAN NOT NULL DEFAULT FALSE, "
+                + "restock_interval_minutes INT NOT NULL DEFAULT 0, "
+                + "last_restock BIGINT NOT NULL DEFAULT 0, "
+                + "PRIMARY KEY (category_id, slot)"
+                + ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;");
     }
 
     private void createSQLiteTables(Statement stmt) throws SQLException {
@@ -118,6 +145,33 @@ public class SchemaMigrator {
                 + "streak_days INTEGER NOT NULL DEFAULT 0, "
                 + "multiplier REAL NOT NULL DEFAULT 1.0, "
                 + "stage TEXT NOT NULL DEFAULT 'easy'"
+                + ");");
+
+        stmt.execute("CREATE TABLE IF NOT EXISTS shop_categories ("
+                + "id TEXT PRIMARY KEY, "
+                + "display_name TEXT NOT NULL, "
+                + "title TEXT NOT NULL, "
+                + "slot INTEGER NOT NULL, "
+                + "size INTEGER NOT NULL DEFAULT 27, "
+                + "icon_data BLOB NOT NULL, "
+                + "lore TEXT, "
+                + "start_date TEXT, "
+                + "end_date TEXT"
+                + ");");
+
+        stmt.execute("CREATE TABLE IF NOT EXISTS shop_category_items ("
+                + "category_id TEXT NOT NULL, "
+                + "slot INTEGER NOT NULL, "
+                + "item_data BLOB NOT NULL, "
+                + "price REAL NOT NULL, "
+                + "display_name TEXT, "
+                + "lore TEXT, "
+                + "max_stock INTEGER NOT NULL DEFAULT -1, "
+                + "current_stock INTEGER NOT NULL DEFAULT -1, "
+                + "auto_restock INTEGER NOT NULL DEFAULT 0, "
+                + "restock_interval_minutes INTEGER NOT NULL DEFAULT 0, "
+                + "last_restock INTEGER NOT NULL DEFAULT 0, "
+                + "PRIMARY KEY (category_id, slot)"
                 + ");");
     }
 
