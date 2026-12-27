@@ -98,10 +98,18 @@ transfer:
   # Set to 0 for no maximum limit
   max-amount: 0
 
-# Leaderboard (/leaderboard, /shardstop)
+# Leaderboard (/leaderboard, /shardstop, /leaderboard editor)
 leaderboard:
   enabled: true
+  size: 36 # GUI size: 27, 36, 45, or 54
   title: "&6&lShards Leaderboard"
+  default-filter: HIGHEST_SHARDS # HIGHEST_SHARDS, ONLINE_ONLY, HIGHEST_STREAK, LOWEST_SHARDS
+  filler-material: GRAY_STAINED_GLASS_PANE # Set to NONE to disable
+  entry-name: "&6#{rank} &e{player}"
+  entry-lore:
+    - "&7Shards: &d{shards}"
+    - "&7Streak: &e{streak} days"
+    - "&7Status: {status}"
   # How often (in seconds) the cached leaderboard refreshes from the database
   cache-refresh-seconds: 30
 

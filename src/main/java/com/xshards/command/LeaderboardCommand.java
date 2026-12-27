@@ -1,13 +1,17 @@
 package com.xshards.command;
 
 import com.xshards.XShards;
+import com.xshards.gui.LeaderboardEditorMenu;
 import com.xshards.gui.LeaderboardMenu;
 import org.bukkit.command.Command;
-import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
+import org.bukkit.command.TabExecutor;
 import org.bukkit.entity.Player;
 
-public class LeaderboardCommand implements CommandExecutor {
+import java.util.Collections;
+import java.util.List;
+
+public class LeaderboardCommand implements TabExecutor {
     private final XShards plugin;
 
     public LeaderboardCommand(XShards plugin) {
@@ -21,6 +25,15 @@ public class LeaderboardCommand implements CommandExecutor {
             return true;
         }
         Player player = (Player) sender;
+
+        if (args.length > 0 && args[0].equalsIgnoreCase("editor")) {
+            if (!player.hasPermission("xshards.admin")) {
+                plugin.getMessageManager().send(player, "command.no-permission");
+                return true;
+            }
+            new LeaderboardEditorMenu(plugin).open(player);
+            return true;
+        }
 
         if (!plugin.getLeaderboardManager().isEnabled()) {
             plugin.getMessageManager().send(player, "leaderboard.disabled");
@@ -40,7 +53,15 @@ public class LeaderboardCommand implements CommandExecutor {
             }
         }
 
-        new LeaderboardMenu(plugin, page).open(player);
+        new LeaderboardMenu(plugin, player, page).open(player);
         return true;
+    }
+
+    @Override
+    public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
+        if (args.length == 1 && sender.hasPermission("xshards.admin")) {
+            return Collections.singletonList("editor");
+        }
+        return Collections.emptyList();
     }
 }

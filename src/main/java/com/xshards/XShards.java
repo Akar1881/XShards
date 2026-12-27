@@ -102,7 +102,8 @@ public class XShards extends JavaPlugin {
         TransferCommand transferCmd = new TransferCommand(this);
         bindCommand("transfer", transferCmd, transferCmd);
 
-        bindCommand("leaderboard", new LeaderboardCommand(this), null);
+        LeaderboardCommand lbCmd = new LeaderboardCommand(this);
+        bindCommand("leaderboard", lbCmd, lbCmd);
 
         AfkCommandHandler afkCmd = new AfkCommandHandler(this);
         bindCommand("afk", afkCmd, null);
