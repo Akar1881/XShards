@@ -1,3 +1,7 @@
+<div align="center">
+  <img src="https://raw.githubusercontent.com/Akar1881/XShards/main/assets/icon.png" alt="XShards Icon" width="128" height="128"/>
+</div>
+
 # 💎 XShards v2.0.0
 
 **A modern, lightweight, all-in-one Shard Economy, Categorized Shop, AFK Citadel & Leaderboard plugin for Spigot, Paper & Purpur (1.17 – 1.21+ / 26.4+).**

@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/icon.png" alt="XShards Icon" width="128" height="128"/>
+
 # 💎 XShards v2.0.0
 
 **The Modern, All-in-One Shard Economy, Categorized Shop, AFK Citadel & Leaderboard Plugin**  
