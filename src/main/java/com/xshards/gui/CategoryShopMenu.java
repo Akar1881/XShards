@@ -7,26 +7,22 @@ import com.xshards.model.ShopItem;
 import com.xshards.util.ColorUtil;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
-import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
-import java.util.HashSet;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * Displays all items inside a specific {@link ShopCategory}.
- * Hides original item name/lore by default; players can hold SHIFT (sneak) or
- * Shift-Right-Click an item to inspect its exact original custom tooltip.
+ * Hides original item name/lore by default; holding SHIFT switches the view
+ * to the exact original item tooltips.
  */
 public class CategoryShopMenu extends MenuHolder {
     private final XShards plugin;
     private final ShopCategory category;
     private final int backSlot;
     private boolean showAllOriginal = false;
-    private final Set<Integer> inspectingSlots = new HashSet<>();
 
     public CategoryShopMenu(XShards plugin, ShopCategory category) {
         super(category.getSize(), ColorUtil.colorize(category.getTitle()));
@@ -47,8 +43,7 @@ public class CategoryShopMenu extends MenuHolder {
         for (Map.Entry<Integer, ShopItem> entry : category.getItems().entrySet()) {
             int slot = entry.getKey();
             if (slot >= 0 && slot < inventory.getSize()) {
-                boolean showOrig = showAllOriginal || inspectingSlots.contains(slot);
-                ItemStack stack = showOrig
+                ItemStack stack = showAllOriginal
                         ? entry.getValue().getItem()
                         : shop.buildDisplayItem(entry.getValue(), false);
                 inventory.setItem(slot, stack);
@@ -80,15 +75,6 @@ public class CategoryShopMenu extends MenuHolder {
 
         ShopItem item = category.getItem(slot);
         if (item == null) {
-            return;
-        }
-
-        // Shift-Right-Click toggles inspecting the exact original item tooltip in-place
-        if (event.getClick() == ClickType.SHIFT_RIGHT) {
-            if (!inspectingSlots.remove(slot)) {
-                inspectingSlots.add(slot);
-            }
-            populate();
             return;
         }
 

@@ -201,7 +201,7 @@ public class ShopManager {
             finalLore.add("");
             finalLore.add(ColorUtil.colorize("&eClick to edit price, stock, restock & lore"));
         } else {
-            finalLore.add(ColorUtil.colorize("&8Shift-Right-Click to inspect original item"));
+            finalLore.add(ColorUtil.colorize("&8Hold SHIFT to inspect original item"));
         }
 
         meta.setLore(finalLore);
