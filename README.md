@@ -7,11 +7,11 @@
 **The Modern, All-in-One Shard Economy, Categorized Shop, AFK Citadel & Leaderboard Plugin**  
 *Built for Spigot, Paper & Purpur **1.17 – 1.21+ / 26.4+***
 
-[![Modrinth Downloads](https://img.shields.io/modrinth/dt/xshards?style=for-the-badge&logo=modrinth&label=Modrinth%20Downloads&color=00AF5C)](https://modrinth.com/plugin/xshards/versions)
+[![Modrinth Downloads](https://img.shields.io/modrinth/dt/xshards?style=for-the-badge&color=00AF5C)](https://modrinth.com/plugin/xshards/versions)
 [![Java](https://img.shields.io/badge/Java-17%2B-orange?style=for-the-badge&logo=openjdk)](https://adoptium.net/)
-[![Minecraft](https://img.shields.io/badge/Minecraft-1.17--26.4%2B-brightgreen?style=for-the-badge&logo=minecraft)](https://papermc.io/)
+[![Minecraft](https://img.shields.io/badge/Minecraft-1.17--26.4%2B-brightgreen?style=for-the-badge)](https://papermc.io/)
 [![License](https://img.shields.io/badge/License-GPLv3-blue?style=for-the-badge)](LICENSE)
-[![Build](https://img.shields.io/github/actions/workflow/status/Akar1881/XShards/build.yml?style=for-the-badge&label=CI%20Build)](https://github.com/Akar1881/XShards/actions)
+[![Build](https://img.shields.io/github/actions/workflow/status/Akar1881/XShards/build.yml?branch=main&style=for-the-badge&label=Build)](https://github.com/Akar1881/XShards/actions)
 
 ![Grand Dark Fantasy AFK Citadel](assets/2026-12-27_21.02.13.png)
 

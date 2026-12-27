@@ -1,6 +1,6 @@
 # 💎 Welcome to the XShards v2.0.0 Wiki
 
-[![Modrinth Downloads](https://img.shields.io/modrinth/dt/xshards?style=for-the-badge&logo=modrinth&label=Modrinth%20Downloads&color=00AF5C)](https://modrinth.com/plugin/xshards/versions)
+[![Modrinth Downloads](https://img.shields.io/modrinth/dt/xshards?style=for-the-badge&color=00AF5C)](https://modrinth.com/plugin/xshards/versions)
 
 XShards is a complete shard economy suite for **Spigot, Paper & Purpur (1.17 – 1.21+ / 26.4+)**.
 
