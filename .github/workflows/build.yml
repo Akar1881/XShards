@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: ["**"]
 
+permissions:
+  contents: write
+
 jobs:
   build:
     name: Compile with Maven (Java 17)
@@ -24,6 +27,21 @@ jobs:
 
       - name: Build plugin JAR
         run: mvn -B clean package
+
+      - name: Upload raw JAR to rolling Dev pre-release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: dev-latest
+          name: XShards Dev Build (Latest)
+          body: |
+            Automated development build from commit `${{ github.sha }}`.
+            Download the raw `.jar` directly below — no unzipping needed!
+          prerelease: true
+          make_latest: false
+          files: |
+            target/XShards-*.jar
+            !target/original-*.jar
 
       - name: Upload test JAR artifact
         uses: actions/upload-artifact@v4
