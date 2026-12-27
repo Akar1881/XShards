@@ -2,15 +2,17 @@
 
 Everything in the XShards Shop is stored in **SQLite / MySQL** and can be built 100% visually in-game using **`/store editor`**.
 
+![Shop Editor Showcase](../assets/Screenshot%202026-12-27%20195117.png)
+
 ```mermaid
 flowchart TD
-    A[/store editor] -->|Click + Create Category| B[Sign Input: Category ID]
-    A -->|Click Arrange Category Slots| C[Drag & Drop Categories]
-    A -->|Right-Click Category| D[Category Settings: Size, Icon, Start/End Dates, Delete]
-    A -->|Left-Click Category| E[Category Items Editor]
-    E -->|Click ANY item in your inventory| F[Sign Input: Price -> Added!]
-    E -->|Click Arrange Item Slots| G[Drag & Drop Items]
-    E -->|Click Existing Item| H[Item Editor: Price, Stock, Auto-Restock, Lore Editor]
+    A["/store editor"] -->|"Click + Create Category"| B["Sign Input: Category ID"]
+    A -->|"Click Arrange Category Slots"| C["Drag & Drop Categories"]
+    A -->|"Right-Click Category"| D["Category Settings: Size, Icon, Dates, Delete"]
+    A -->|"Left-Click Category"| E["Category Items Editor"]
+    E -->|"Click ANY item in your inventory"| F["Sign Input: Price -> Added!"]
+    E -->|"Click Arrange Item Slots"| G["Drag & Drop Items"]
+    E -->|"Click Existing Item"| H["Item Editor: Price, Stock, Auto-Restock, Lore Editor"]
 ```
 
 ## Step-by-Step: Creating a Limited-Time Christmas Category

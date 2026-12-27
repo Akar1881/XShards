@@ -4,9 +4,9 @@
 
 ```mermaid
 flowchart LR
-    U[Player types /christmassales] --> CM[CustomCommandManager]
-    CM -->|Dispatches| T[/store christmas]
-    T --> GUI[Opens Christmas Category GUI directly!]
+    U["Player types /christmassales"] --> CM["CustomCommandManager"]
+    CM -->|"Dispatches"| T["/store christmas"]
+    T --> GUI["Opens Christmas Category GUI directly!"]
 ```
 
 ## 1. Enable / Disable Built-in Commands

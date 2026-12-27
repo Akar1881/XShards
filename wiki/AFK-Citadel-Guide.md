@@ -1,5 +1,16 @@
 # 🏰 AFK Mode & Dark Fantasy Citadel Guide
 
+![Grand Dark Fantasy AFK Citadel](../assets/2026-12-27_21.02.13.png)
+
+```mermaid
+flowchart LR
+    P["Player runs /afk"] --> CD["5s Countdown (Bypass with Perm)"]
+    CD --> TP["Teleport to Dark Fantasy Citadel"]
+    TP --> EARN["Earn Shards + Ambient Music & Particles"]
+    TP -->|"/imstuck"| TP
+    TP -->|"/quitafk"| RET["Return to Previous Location"]
+```
+
 ## Spawning the Colossal Dark Fantasy AFK Citadel
 1. Fly to an open area (or dedicated AFK world) and run:
    ```text

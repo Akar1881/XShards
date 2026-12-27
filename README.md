@@ -48,15 +48,15 @@
 
 ```mermaid
 flowchart LR
-    P[Player] -->|/shards, /afk, /daily| E[Earn Shards]
-    E -->|SQLite / MySQL| DB[(HikariCP Database)]
-    P -->|/store or /christmassales| S[Categorized Shop]
-    S -->|Left-Click| B1[Single Buy]
-    S -->|Right-Click| B2[Bulk Buy Menu]
-    P -->|/leaderboard| L[Filterable Leaderboard]
-    A[Admin] -->|/store editor| SE[Visual Shop & Lore Editor]
-    A -->|/leaderboard editor| LE[Leaderboard Editor]
-    A -->|/xshards place afkpalace| C[Dark Fantasy AFK Citadel]
+    P["Player"] -->|"/shards, /afk, /daily"| E["Earn Shards"]
+    E -->|"SQLite / MySQL"| DB[("HikariCP Database")]
+    P -->|"/store or /christmassales"| S["Categorized Shop"]
+    S -->|"Left-Click"| B1["Single Buy"]
+    S -->|"Right-Click"| B2["Bulk Buy Menu"]
+    P -->|"/leaderboard"| L["Filterable Leaderboard"]
+    A["Admin"] -->|"/store editor"| SE["Visual Shop & Lore Editor"]
+    A -->|"/leaderboard editor"| LE["Leaderboard Editor"]
+    A -->|"/xshards place afkpalace"| C["Dark Fantasy AFK Citadel"]
 ```
 
 ---
