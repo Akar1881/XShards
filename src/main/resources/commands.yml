@@ -1,0 +1,39 @@
+# ==============================================================================
+#  XShards Custom Commands Configuration
+# ==============================================================================
+#  Map ANY single-word dedicated command to an XShards command (with or without
+#  arguments). Great for turning subcommands/categories into top-level commands!
+#
+#  Examples:
+#    /christmassales  ->  /store christmas
+#    /shardbal        ->  /shards balance
+#    /afkzone         ->  /afk
+#
+#  Rules:
+#    - The custom command key MUST be a single word (no spaces).
+#    - /xshards (help, info, reload, place) always remains reserved.
+#    - Extra arguments typed by the player are automatically appended!
+#      e.g. "/shardbal Steve" executes "shards balance Steve".
+# ==============================================================================
+
+custom-commands:
+  christmassales:
+    enabled: true
+    target: "store christmas"
+    description: "Open the Christmas Shard Sale"
+    aliases: ["xmassale"]
+    permission: "xshards.shop"
+
+  shardbal:
+    enabled: false
+    target: "shards balance"
+    description: "Check shard balance"
+    aliases: []
+    permission: "xshards.use"
+
+  afkzone:
+    enabled: false
+    target: "afk"
+    description: "Enter the AFK zone"
+    aliases: []
+    permission: "xshards.use"

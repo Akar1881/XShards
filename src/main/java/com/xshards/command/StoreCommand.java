@@ -1,20 +1,24 @@
 package com.xshards.command;
 
 import com.xshards.XShards;
+import com.xshards.gui.CategoryShopMenu;
+import com.xshards.gui.ShopEditorMenu;
 import com.xshards.gui.ShopMenu;
-import com.xshards.manager.ShopManager;
-import org.bukkit.Material;
+import com.xshards.model.ShopCategory;
+import com.xshards.util.ColorUtil;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
 
-import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/**
+ * Handles /store [category|editor|restock [category]].
+ */
 public class StoreCommand implements TabExecutor {
     private final XShards plugin;
 
@@ -24,6 +28,27 @@ public class StoreCommand implements TabExecutor {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        // Allow console to run /store restock [category]
+        if (args.length > 0 && args[0].equalsIgnoreCase("restock")) {
+            if (!sender.hasPermission("xshards.admin")) {
+                plugin.getMessageManager().send(sender, "command.no-permission");
+                return true;
+            }
+            if (args.length == 1) {
+                plugin.getShopManager().restockAll();
+                sender.sendMessage(ColorUtil.colorize("&aRestocked all limited items across all categories!"));
+            } else {
+                ShopCategory cat = plugin.getShopManager().getCategory(args[1]);
+                if (cat == null) {
+                    sender.sendMessage(ColorUtil.colorize("&cCategory '" + args[1] + "' not found."));
+                    return true;
+                }
+                plugin.getShopManager().restockCategory(cat.getId());
+                sender.sendMessage(ColorUtil.colorize("&aRestocked all limited items in category &e" + cat.getId() + "&a!"));
+            }
+            return true;
+        }
+
         if (!(sender instanceof Player)) {
             plugin.getMessageManager().send(sender, "command.only-player");
             return true;
@@ -44,143 +69,55 @@ public class StoreCommand implements TabExecutor {
             return true;
         }
 
-        if (!player.hasPermission("xshards.admin")) {
-            plugin.getMessageManager().send(player, "command.no-permission");
+        String sub = args[0].toLowerCase();
+        if (sub.equals("editor") || sub.equals("edit")) {
+            if (!player.hasPermission("xshards.admin")) {
+                plugin.getMessageManager().send(player, "command.no-permission");
+                return true;
+            }
+            new ShopEditorMenu(plugin).open(player);
             return true;
         }
 
-        String sub = args[0].toLowerCase();
-        ShopManager shop = plugin.getShopManager();
-        int maxSlot = shop.getShopSize() - 1;
-
-        switch (sub) {
-            case "add": {
-                if (args.length < 3) {
-                    plugin.getMessageManager().send(player, "shop.usage");
-                    return true;
-                }
-                int slot = parseSlot(player, args[1], maxSlot);
-                if (slot < 0) return true;
-                double price = parsePrice(player, args[2]);
-                if (price < 0) return true;
-
-                ItemStack hand = player.getInventory().getItemInMainHand();
-                if (hand == null || hand.getType() == Material.AIR) {
-                    plugin.getMessageManager().send(player, "shop.add-no-item");
-                    return true;
-                }
-                shop.addItem(slot, hand, price);
-                plugin.getMessageManager().send(player, "shop.add-success",
-                        "{slot}", String.valueOf(slot),
-                        "{price}", ShopManager.formatPrice(price));
-                return true;
-            }
-            case "edit": {
-                if (args.length < 3) {
-                    plugin.getMessageManager().send(player, "shop.usage");
-                    return true;
-                }
-                int slot = parseSlot(player, args[1], maxSlot);
-                if (slot < 0) return true;
-                double price = parsePrice(player, args[2]);
-                if (price < 0) return true;
-
-                if (!shop.editPrice(slot, price)) {
-                    plugin.getMessageManager().send(player, "shop.no-item-in-slot", "{slot}", String.valueOf(slot));
-                    return true;
-                }
-                plugin.getMessageManager().send(player, "shop.edit-success",
-                        "{slot}", String.valueOf(slot),
-                        "{price}", ShopManager.formatPrice(price));
-                return true;
-            }
-            case "editname": {
-                if (args.length < 3) {
-                    plugin.getMessageManager().send(player, "shop.usage");
-                    return true;
-                }
-                int slot = parseSlot(player, args[1], maxSlot);
-                if (slot < 0) return true;
-                String name = String.join(" ", Arrays.copyOfRange(args, 2, args.length));
-                if (!shop.setDisplayName(slot, name)) {
-                    plugin.getMessageManager().send(player, "shop.no-item-in-slot", "{slot}", String.valueOf(slot));
-                    return true;
-                }
-                plugin.getMessageManager().send(player, "shop.editname-success", "{slot}", String.valueOf(slot));
-                return true;
-            }
-            case "editlore": {
-                if (args.length < 3) {
-                    plugin.getMessageManager().send(player, "shop.usage");
-                    return true;
-                }
-                int slot = parseSlot(player, args[1], maxSlot);
-                if (slot < 0) return true;
-                String raw = String.join(" ", Arrays.copyOfRange(args, 2, args.length));
-                List<String> lore = Arrays.asList(raw.split("\\|"));
-                if (!shop.setLore(slot, lore)) {
-                    plugin.getMessageManager().send(player, "shop.no-item-in-slot", "{slot}", String.valueOf(slot));
-                    return true;
-                }
-                plugin.getMessageManager().send(player, "shop.editlore-success", "{slot}", String.valueOf(slot));
-                return true;
-            }
-            case "remove": {
-                if (args.length < 2) {
-                    plugin.getMessageManager().send(player, "shop.usage");
-                    return true;
-                }
-                int slot = parseSlot(player, args[1], maxSlot);
-                if (slot < 0) return true;
-                if (!shop.removeItem(slot)) {
-                    plugin.getMessageManager().send(player, "shop.no-item-in-slot", "{slot}", String.valueOf(slot));
-                    return true;
-                }
-                plugin.getMessageManager().send(player, "shop.remove-success", "{slot}", String.valueOf(slot));
-                return true;
-            }
-            default:
-                plugin.getMessageManager().send(player, "shop.usage");
-                return true;
+        // Open a specific category directly: /store <category>
+        if (!player.hasPermission("xshards.shop")) {
+            plugin.getMessageManager().send(player, "command.no-permission");
+            return true;
         }
-    }
-
-    private int parseSlot(Player player, String raw, int maxSlot) {
-        try {
-            int slot = Integer.parseInt(raw);
-            if (slot < 0 || slot > maxSlot) {
-                plugin.getMessageManager().send(player, "shop.invalid-slot", "{max}", String.valueOf(maxSlot));
-                return -1;
-            }
-            return slot;
-        } catch (NumberFormatException e) {
-            plugin.getMessageManager().send(player, "command.invalid-number");
-            return -1;
+        ShopCategory cat = plugin.getShopManager().getCategory(sub);
+        if (cat == null) {
+            player.sendMessage(ColorUtil.colorize("&cShop category '&e" + args[0] + "&c' does not exist."));
+            return true;
         }
-    }
-
-    private double parsePrice(Player player, String raw) {
-        try {
-            double price = Double.parseDouble(raw);
-            if (price <= 0) {
-                plugin.getMessageManager().send(player, "command.invalid-number");
-                return -1;
-            }
-            return price;
-        } catch (NumberFormatException e) {
-            plugin.getMessageManager().send(player, "command.invalid-number");
-            return -1;
+        if (!cat.isActiveNow() && !player.hasPermission("xshards.admin")) {
+            player.sendMessage(ColorUtil.colorize("&cThis shop category is not currently active!"));
+            return true;
         }
+        new CategoryShopMenu(plugin, cat).open(player);
+        return true;
     }
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
-        if (!sender.hasPermission("xshards.admin")) {
-            return Collections.emptyList();
-        }
         if (args.length == 1) {
-            return Arrays.asList("add", "edit", "editname", "editlore", "remove").stream()
+            List<String> options = new ArrayList<>();
+            for (ShopCategory cat : plugin.getShopManager().getCategories()) {
+                if (cat.isActiveNow() || sender.hasPermission("xshards.admin")) {
+                    options.add(cat.getId());
+                }
+            }
+            if (sender.hasPermission("xshards.admin")) {
+                options.add("editor");
+                options.add("restock");
+            }
+            return options.stream()
                     .filter(s -> s.startsWith(args[0].toLowerCase()))
+                    .collect(Collectors.toList());
+        }
+        if (args.length == 2 && args[0].equalsIgnoreCase("restock") && sender.hasPermission("xshards.admin")) {
+            return plugin.getShopManager().getCategories().stream()
+                    .map(ShopCategory::getId)
+                    .filter(s -> s.startsWith(args[1].toLowerCase()))
                     .collect(Collectors.toList());
         }
         return Collections.emptyList();

@@ -2,17 +2,18 @@ package com.xshards.gui;
 
 import com.xshards.XShards;
 import com.xshards.manager.ShopManager;
-import com.xshards.model.ShopItem;
+import com.xshards.model.ShopCategory;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
-import java.util.Map;
-
+/**
+ * Main Shard Shop menu displaying all currently active categories.
+ */
 public class ShopMenu extends MenuHolder {
     private final XShards plugin;
 
     public ShopMenu(XShards plugin) {
-        super(plugin.getShopManager().getShopSize(), plugin.getShopManager().getShopTitle());
+        super(plugin.getShopManager().getMainMenuSize(), plugin.getShopManager().getShopTitle());
         this.plugin = plugin;
     }
 
@@ -20,10 +21,13 @@ public class ShopMenu extends MenuHolder {
     public void populate() {
         inventory.clear();
         ShopManager shop = plugin.getShopManager();
-        for (Map.Entry<Integer, ShopItem> entry : shop.getItems().entrySet()) {
-            int slot = entry.getKey();
+        for (ShopCategory cat : shop.getCategories()) {
+            if (!cat.isActiveNow()) {
+                continue;
+            }
+            int slot = cat.getSlot();
             if (slot >= 0 && slot < inventory.getSize()) {
-                inventory.setItem(slot, shop.buildDisplayItem(entry.getValue()));
+                inventory.setItem(slot, shop.buildCategoryIcon(cat, false));
             }
         }
     }
@@ -34,19 +38,9 @@ public class ShopMenu extends MenuHolder {
             return;
         }
         Player player = (Player) event.getWhoClicked();
-        int slot = event.getRawSlot();
-        ShopItem item = plugin.getShopManager().getItem(slot);
-        if (item == null) {
-            return;
+        ShopCategory cat = plugin.getShopManager().getCategoryAtSlot(event.getRawSlot(), false);
+        if (cat != null) {
+            new CategoryShopMenu(plugin, cat).open(player);
         }
-
-        int required = (int) Math.ceil(item.getPrice());
-        if (plugin.getShardManager().getShards(player) < required) {
-            plugin.getMessageManager().send(player, "shop.insufficient-shards",
-                    "{price}", ShopManager.formatPrice(item.getPrice()));
-            return;
-        }
-
-        new ConfirmPurchaseMenu(plugin, item).open(player);
     }
 }

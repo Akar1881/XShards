@@ -2,6 +2,7 @@ package com.xshards.gui;
 
 import com.xshards.XShards;
 import com.xshards.manager.ShopManager;
+import com.xshards.model.ShopCategory;
 import com.xshards.model.ShopItem;
 import com.xshards.util.ColorUtil;
 import org.bukkit.Material;
@@ -19,11 +20,13 @@ public class ConfirmPurchaseMenu extends MenuHolder {
     private static final int CANCEL_SLOT = 6;
 
     private final XShards plugin;
+    private final ShopCategory category;
     private final ShopItem shopItem;
 
-    public ConfirmPurchaseMenu(XShards plugin, ShopItem shopItem) {
+    public ConfirmPurchaseMenu(XShards plugin, ShopCategory category, ShopItem shopItem) {
         super(9, plugin.getShopManager().getConfirmTitle());
         this.plugin = plugin;
+        this.category = category;
         this.shopItem = shopItem;
     }
 
@@ -46,7 +49,7 @@ public class ConfirmPurchaseMenu extends MenuHolder {
         }
 
         inventory.setItem(CONFIRM_SLOT, confirm);
-        inventory.setItem(PREVIEW_SLOT, plugin.getShopManager().buildDisplayItem(shopItem));
+        inventory.setItem(PREVIEW_SLOT, plugin.getShopManager().buildDisplayItem(shopItem, false));
         inventory.setItem(CANCEL_SLOT, cancel);
     }
 
@@ -59,12 +62,22 @@ public class ConfirmPurchaseMenu extends MenuHolder {
         int slot = event.getRawSlot();
 
         if (slot == CONFIRM_SLOT) {
+            if (!shopItem.isInStock()) {
+                player.sendMessage(ColorUtil.colorize("&cThis item is now out of stock!"));
+                player.closeInventory();
+                return;
+            }
             int priceInt = (int) Math.ceil(shopItem.getPrice());
             if (!plugin.getShardManager().removeShards(player, priceInt)) {
                 plugin.getMessageManager().send(player, "shop.insufficient-shards",
                         "{price}", ShopManager.formatPrice(shopItem.getPrice()));
                 player.closeInventory();
                 return;
+            }
+
+            if (!shopItem.isUnlimited()) {
+                shopItem.decrementStock();
+                plugin.getShopManager().saveAllAsync();
             }
 
             ItemStack reward = shopItem.getItem();
@@ -80,10 +93,10 @@ public class ConfirmPurchaseMenu extends MenuHolder {
             plugin.getMessageManager().send(player, "shop.purchase-success",
                     "{item}", itemName,
                     "{price}", ShopManager.formatPrice(shopItem.getPrice()));
-            player.closeInventory();
+            new CategoryShopMenu(plugin, category).open(player);
         } else if (slot == CANCEL_SLOT) {
             plugin.getMessageManager().send(player, "shop.purchase-cancelled");
-            player.closeInventory();
+            new CategoryShopMenu(plugin, category).open(player);
         }
     }
 }

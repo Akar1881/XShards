@@ -7,11 +7,14 @@ A modern, lightweight, and bug-free shard economy plugin for **Spigot, Paper, an
 ## Key Features
 
 - **Shard Economy**: Thread-safe in-memory balance cache with async **SQLite (WAL)** or **MySQL (HikariCP)** persistence and automatic schema migrations.
-- **Secure Customizable Shop (`/store`)**:
-  - Backed by custom `InventoryHolder` GUIs (zero item-stealing or drag exploits).
-  - Supports custom items, enchantments, NBT/components across 1.17–1.21+.
-  - Customizable GUI title, size (9–54), per-item display names, and multi-line lore with legacy (`&`) and hex (`&#RRGGBB`) colors.
-  - Built-in purchase confirmation menu.
+- **Categorized & Scheduled Shard Shop (`/store` & `/store editor`)**:
+  - Custom main shop menu (9–54 slots) with unlimited custom categories, each with its own size (9–54), icon, lore, and optional **start/end date schedule** (e.g., Christmas-only category!).
+  - **Limited Stock & Auto-Restock**: Set per-item max stock (e.g. `1000`), automatic Out-of-Stock blocking, manual `/store restock`, and configurable auto-restock intervals.
+  - **In-Game Visual Shop Editor (`/store editor`)**: Create categories, add/edit items, set prices, stocks, auto-restock timers, and event schedules entirely in-game via GUIs — or edit `shops.yml`.
+- **Dynamic Custom Commands (`commands.yml`)**:
+  - Turn any XShards command or subcommand into your own dedicated top-level command (e.g., `/christmassales` → `/store christmas`, `/shardbal` → `/shards balance`).
+- **Built-in Grand AFK Palace Mansion (`/xshards place afkpalace`)**:
+  - Lag-free batched generator that builds a massive 65×65×34 decorated AFK Palace Mansion right in front of you (fits 1,000+ players) with `/xshards place undo` and exact center coordinates for `/setafk`.
 - **Shard Transfers (`/transfer`, `/shardspay`, `/shards pay`)**:
   - Interactive confirmation GUI, min/max limits, and balance validation.
 - **Multiple Earning Methods**:

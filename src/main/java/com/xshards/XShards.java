@@ -2,12 +2,14 @@ package com.xshards;
 
 import com.xshards.api.XShardsAPI;
 import com.xshards.command.AfkCommandHandler;
+import com.xshards.command.CustomCommandManager;
 import com.xshards.command.LeaderboardCommand;
 import com.xshards.command.ShardsCommand;
 import com.xshards.command.StoreCommand;
 import com.xshards.command.TransferCommand;
 import com.xshards.command.XShardsAdminCommand;
 import com.xshards.config.MessageManager;
+import com.xshards.gui.ChatPromptManager;
 import com.xshards.gui.MenuListener;
 import com.xshards.hook.PlaceholderHook;
 import com.xshards.hook.VaultHook;
@@ -19,6 +21,7 @@ import com.xshards.manager.LeaderboardManager;
 import com.xshards.manager.ShardManager;
 import com.xshards.manager.ShopManager;
 import com.xshards.storage.DatabaseManager;
+import com.xshards.structure.AfkPalaceBuilder;
 import org.bukkit.Bukkit;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -35,6 +38,9 @@ public class XShards extends JavaPlugin {
     private DailyRewardManager dailyRewardManager;
     private LeaderboardManager leaderboardManager;
     private ShardListener shardListener;
+    private ChatPromptManager chatPromptManager;
+    private CustomCommandManager customCommandManager;
+    private AfkPalaceBuilder afkPalaceBuilder;
 
     @Override
     public void onEnable() {
@@ -47,10 +53,13 @@ public class XShards extends JavaPlugin {
         this.afkManager = new AfkManager(this, databaseManager, shardManager, messageManager);
         this.dailyRewardManager = new DailyRewardManager(this, databaseManager, shardManager, messageManager);
         this.leaderboardManager = new LeaderboardManager(this, databaseManager);
+        this.chatPromptManager = new ChatPromptManager(this);
+        this.afkPalaceBuilder = new AfkPalaceBuilder(this);
 
         registerCommands();
         registerListeners();
         registerHooks();
+        this.customCommandManager = new CustomCommandManager(this);
 
         XShardsAPI.init(this);
         getLogger().info("XShards v" + getDescription().getVersion() + " enabled successfully!");
@@ -59,6 +68,9 @@ public class XShards extends JavaPlugin {
     @Override
     public void onDisable() {
         XShardsAPI.shutdown();
+        if (customCommandManager != null) {
+            customCommandManager.unregisterAll();
+        }
         if (shardListener != null) {
             shardListener.shutdown();
         }
@@ -67,6 +79,9 @@ public class XShards extends JavaPlugin {
         }
         if (afkManager != null) {
             afkManager.shutdown();
+        }
+        if (shopManager != null) {
+            shopManager.shutdown();
         }
         if (shardManager != null) {
             shardManager.saveAllSync();
@@ -115,6 +130,7 @@ public class XShards extends JavaPlugin {
         getServer().getPluginManager().registerEvents(shardListener, this);
         getServer().getPluginManager().registerEvents(new AfkListener(this), this);
         getServer().getPluginManager().registerEvents(new MenuListener(), this);
+        getServer().getPluginManager().registerEvents(chatPromptManager, this);
     }
 
     private void registerHooks() {
@@ -130,6 +146,8 @@ public class XShards extends JavaPlugin {
         String previousStorage = databaseManager.getStorageType();
         reloadConfig();
         messageManager.reload();
+        shopManager.loadAll();
+        customCommandManager.reload();
 
         String newStorage = getConfig().getString("storage.type", "sqlite").toLowerCase();
         if (!previousStorage.equals(newStorage)) {
@@ -137,7 +155,6 @@ public class XShards extends JavaPlugin {
             shardManager.saveAllSync();
             databaseManager.connect();
             shardManager.loadAll();
-            shopManager.loadAll();
             afkManager.loadAfkLocation();
         }
         shardListener.startPlaytimeTask();
@@ -170,5 +187,13 @@ public class XShards extends JavaPlugin {
 
     public LeaderboardManager getLeaderboardManager() {
         return leaderboardManager;
+    }
+
+    public ChatPromptManager getChatPromptManager() {
+        return chatPromptManager;
+    }
+
+    public AfkPalaceBuilder getAfkPalaceBuilder() {
+        return afkPalaceBuilder;
     }
 }
