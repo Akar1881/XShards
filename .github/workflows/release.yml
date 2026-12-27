@@ -82,6 +82,34 @@ jobs:
             echo "enabled=false" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Fetch all Modrinth Minecraft release versions (1.17 -> latest)
+        id: mc_versions
+        shell: bash
+        run: |
+          VERSIONS=$(python3 - << 'EOF'
+          import json, urllib.request
+          req = urllib.request.Request(
+              "https://api.modrinth.com/v2/tag/game_version",
+              headers={"User-Agent": "XShards-Release-Action"}
+          )
+          with urllib.request.urlopen(req) as resp:
+              data = json.loads(resp.read().decode())
+          releases = [v["version"] for v in data if v.get("version_type") == "release"]
+          # Modrinth returns newest-first; take everything from newest down to "1.17" inclusive
+          selected = []
+          for ver in releases:
+              selected.append(ver)
+              if ver == "1.17":
+                  break
+          print("\n".join(selected))
+          EOF
+          )
+          {
+            echo "versions<<EOF"
+            echo "$VERSIONS"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
       - name: Publish to Modrinth
         if: steps.modrinth_check.outputs.enabled == 'true'
         uses: Kir-Antipov/mc-publish@v3.3
@@ -97,24 +125,4 @@ jobs:
             spigot
             paper
             purpur
-          game-versions: |
-            1.17
-            1.17.1
-            1.18
-            1.18.1
-            1.18.2
-            1.19
-            1.19.1
-            1.19.2
-            1.19.3
-            1.19.4
-            1.20
-            1.20.1
-            1.20.2
-            1.20.4
-            1.20.6
-            1.21
-            1.21.1
-            1.21.3
-            1.21.4
-            1.21.5
+          game-versions: ${{ steps.mc_versions.outputs.versions }}
