@@ -74,9 +74,13 @@ public class XShardsAdminCommand implements TabExecutor {
                 if (args[1].equalsIgnoreCase("afkpalace")) {
                     plugin.getAfkPalaceBuilder().placeInFrontOf(player);
                 } else if (args[1].equalsIgnoreCase("undo")) {
-                    if (!plugin.getAfkPalaceBuilder().undo(player)) {
-                        player.sendMessage(ColorUtil.colorize("&cNothing to undo."));
-                    }
+                    com.xshards.gui.ActionConfirmMenu.request(plugin, player, "delete", "&cConfirm Undo Citadel",
+                            "Remove the placed Dark Fantasy AFK Citadel", () -> {
+                                player.closeInventory();
+                                if (!plugin.getAfkPalaceBuilder().undo(player)) {
+                                    player.sendMessage(ColorUtil.colorize("&cNothing to undo."));
+                                }
+                            }, player::closeInventory);
                 } else {
                     player.sendMessage(ColorUtil.colorize("&cUsage: /xshards place <afkpalace|undo>"));
                 }

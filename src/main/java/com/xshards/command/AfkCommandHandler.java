@@ -59,8 +59,12 @@ public class AfkCommandHandler implements CommandExecutor {
                     plugin.getMessageManager().send(player, "command.no-permission");
                     return true;
                 }
-                plugin.getAfkManager().removeAfkLocation();
-                plugin.getMessageManager().send(player, "afk.location-removed");
+                com.xshards.gui.ActionConfirmMenu.request(plugin, player, "delete", "&cConfirm Remove AFK",
+                        "Remove the server AFK location", () -> {
+                            plugin.getAfkManager().removeAfkLocation();
+                            plugin.getMessageManager().send(player, "afk.location-removed");
+                            player.closeInventory();
+                        }, player::closeInventory);
                 return true;
 
             default:

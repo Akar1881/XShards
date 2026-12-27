@@ -83,6 +83,12 @@ public class CategoryShopMenu extends MenuHolder {
             return;
         }
 
+        // Right-Click opens Bulk Buy Menu; Left-Click opens Single Buy confirmation
+        if (event.isRightClick()) {
+            new BulkBuyMenu(plugin, category, item).open(player);
+            return;
+        }
+
         int required = (int) Math.ceil(item.getPrice());
         if (plugin.getShardManager().getShards(player) < required) {
             plugin.getMessageManager().send(player, "shop.insufficient-shards",

@@ -135,9 +135,12 @@ public class LoreEditorMenu extends MenuHolder {
         }
 
         if (slot == CLEAR_SLOT) {
-            item.setCustomLore(null);
-            plugin.getShopManager().saveAllAsync();
-            populate();
+            ActionConfirmMenu.request(plugin, player, "delete", "&cConfirm Clear All Lore",
+                    "Clear all custom lore lines on this item", () -> {
+                        item.setCustomLore(null);
+                        plugin.getShopManager().saveAllAsync();
+                        reopen.run();
+                    }, reopen);
             return;
         }
 
