@@ -21,6 +21,7 @@ import com.xshards.manager.LeaderboardManager;
 import com.xshards.manager.ShardManager;
 import com.xshards.manager.ShopManager;
 import com.xshards.storage.DatabaseManager;
+import com.xshards.structure.AfkPalaceAmbience;
 import com.xshards.structure.AfkPalaceBuilder;
 import org.bukkit.Bukkit;
 import org.bukkit.command.PluginCommand;
@@ -41,6 +42,7 @@ public class XShards extends JavaPlugin {
     private ChatPromptManager chatPromptManager;
     private CustomCommandManager customCommandManager;
     private AfkPalaceBuilder afkPalaceBuilder;
+    private AfkPalaceAmbience afkPalaceAmbience;
 
     @Override
     public void onEnable() {
@@ -55,6 +57,7 @@ public class XShards extends JavaPlugin {
         this.leaderboardManager = new LeaderboardManager(this, databaseManager);
         this.chatPromptManager = new ChatPromptManager(this);
         this.afkPalaceBuilder = new AfkPalaceBuilder(this);
+        this.afkPalaceAmbience = new AfkPalaceAmbience(this);
 
         registerCommands();
         registerListeners();
@@ -76,6 +79,9 @@ public class XShards extends JavaPlugin {
         }
         if (leaderboardManager != null) {
             leaderboardManager.shutdown();
+        }
+        if (afkPalaceAmbience != null) {
+            afkPalaceAmbience.stop();
         }
         if (afkManager != null) {
             afkManager.shutdown();
@@ -196,5 +202,9 @@ public class XShards extends JavaPlugin {
 
     public AfkPalaceBuilder getAfkPalaceBuilder() {
         return afkPalaceBuilder;
+    }
+
+    public AfkPalaceAmbience getAfkPalaceAmbience() {
+        return afkPalaceAmbience;
     }
 }
