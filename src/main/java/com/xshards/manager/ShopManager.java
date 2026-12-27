@@ -157,14 +157,24 @@ public class ShopManager {
     }
 
     public ItemStack buildDisplayItem(ShopItem shopItem, boolean editorMode) {
-        ItemStack display = shopItem.getItem();
+        // Start from a clean base of the same material/amount so the original item's
+        // custom name, lore, and hidden tooltips are never leaked in the shop view.
+        ItemStack original = shopItem.getItem();
+        ItemStack display = new ItemStack(original.getType(), original.getAmount());
         ItemMeta meta = display.getItemMeta();
         if (meta == null) {
             return display;
         }
+        // Preserve custom model data if present on the original item
+        ItemMeta origMeta = original.getItemMeta();
+        if (origMeta != null && origMeta.hasCustomModelData()) {
+            meta.setCustomModelData(origMeta.getCustomModelData());
+        }
 
         if (shopItem.getCustomDisplayName() != null && !shopItem.getCustomDisplayName().isEmpty()) {
             meta.setDisplayName(ColorUtil.colorize(shopItem.getCustomDisplayName()));
+        } else {
+            meta.setDisplayName(ColorUtil.colorize("&f" + formatMaterialName(original.getType().name())));
         }
 
         String formattedPrice = formatPrice(shopItem.getPrice());
@@ -195,11 +205,24 @@ public class ShopManager {
         if (editorMode) {
             finalLore.add("");
             finalLore.add(ColorUtil.colorize("&eClick to edit price, stock, restock & lore"));
+        } else {
+            finalLore.add(ColorUtil.colorize("&8Shift-Right-Click to inspect original item"));
         }
 
         meta.setLore(finalLore);
         display.setItemMeta(meta);
         return display;
+    }
+
+    private String formatMaterialName(String raw) {
+        String[] parts = raw.toLowerCase().split("_");
+        StringBuilder sb = new StringBuilder();
+        for (String p : parts) {
+            if (p.isEmpty()) continue;
+            if (sb.length() > 0) sb.append(' ');
+            sb.append(Character.toUpperCase(p.charAt(0))).append(p.substring(1));
+        }
+        return sb.toString();
     }
 
     public static String formatPrice(double price) {

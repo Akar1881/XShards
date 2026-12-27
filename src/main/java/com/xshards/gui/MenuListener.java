@@ -7,6 +7,7 @@ import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.event.player.PlayerToggleSneakEvent;
 import org.bukkit.inventory.InventoryHolder;
 
 /**
@@ -73,6 +74,14 @@ public class MenuListener implements Listener {
         InventoryHolder holder = event.getView().getTopInventory().getHolder();
         if (holder instanceof MenuHolder) {
             ((MenuHolder) holder).handleClose(event);
+        }
+    }
+
+    @EventHandler
+    public void onToggleSneak(PlayerToggleSneakEvent event) {
+        InventoryHolder holder = event.getPlayer().getOpenInventory().getTopInventory().getHolder();
+        if (holder instanceof CategoryShopMenu) {
+            ((CategoryShopMenu) holder).setShowAllOriginal(event.isSneaking());
         }
     }
 }
