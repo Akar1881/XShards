@@ -1,0 +1,107 @@
+name: Release (GitHub & Modrinth)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version (e.g. 2.0.0)"
+        required: true
+        type: string
+      release_type:
+        description: "Modrinth release channel"
+        required: true
+        default: "release"
+        type: choice
+        options:
+          - release
+          - beta
+          - alpha
+      changelog:
+        description: "Short release notes (leave empty to use CHANGELOG.md)"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build & Publish Release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: "17"
+          distribution: "temurin"
+          cache: "maven"
+
+      - name: Set Maven project version
+        run: mvn -B versions:set -DnewVersion="${{ inputs.version }}" -DgenerateBackupPoms=false
+
+      - name: Build shaded JAR
+        run: mvn -B clean package
+
+      - name: Prepare changelog
+        id: notes
+        shell: bash
+        run: |
+          if [ -n "${{ inputs.changelog }}" ]; then
+            echo "${{ inputs.changelog }}" > release-notes.md
+          elif [ -f CHANGELOG.md ]; then
+            cp CHANGELOG.md release-notes.md
+          else
+            echo "Release v${{ inputs.version }}" > release-notes.md
+          fi
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ inputs.version }}
+          name: XShards v${{ inputs.version }}
+          body_path: release-notes.md
+          prerelease: ${{ inputs.release_type != 'release' }}
+          files: |
+            target/XShards-${{ inputs.version }}.jar
+
+      - name: Publish to Modrinth
+        if: ${{ secrets.MODRINTH_TOKEN != '' && secrets.MODRINTH_PROJECT_ID != '' }}
+        uses: Kir-Antipov/mc-publish@v3.3
+        with:
+          modrinth-id: ${{ secrets.MODRINTH_PROJECT_ID }}
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          version: ${{ inputs.version }}
+          version-type: ${{ inputs.release_type }}
+          name: XShards v${{ inputs.version }}
+          changelog-file: release-notes.md
+          files: target/XShards-${{ inputs.version }}.jar
+          loaders: |
+            spigot
+            paper
+            purpur
+          game-versions: |
+            1.17
+            1.17.1
+            1.18
+            1.18.1
+            1.18.2
+            1.19
+            1.19.1
+            1.19.2
+            1.19.3
+            1.19.4
+            1.20
+            1.20.1
+            1.20.2
+            1.20.4
+            1.20.6
+            1.21
+            1.21.1
+            1.21.3
+            1.21.4
+            1.21.5

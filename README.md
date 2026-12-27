@@ -1,175 +1,105 @@
-# Xshards Plugin v1.2.7
+# XShards v2.0.0
 
-A comprehensive Minecraft plugin for managing a shard-based economy system with multiple earning methods, a customizable shop interface, and reliable database persistence.
+A modern, lightweight, and bug-free shard economy plugin for **Spigot, Paper, and Purpur (1.17 – 1.21+)** featuring a customizable GUI shop, AFK rewards, daily login streaks, player-to-player transfers, cached leaderboards, PlaceholderAPI support, and optional Vault integration.
 
-## Features
+---
 
-- 💎 **Shard Economy System**
-  - Multiple ways to earn shards
-  - Configurable earning rates
-  - PlaceholderAPI integration
-  - Reliable database storage (SQLite or MySQL)
-  - Fixed persistence with batch operations and transaction management
+## Key Features
 
-- 🏪 **Fully Customizable Shop System**
-  - Support for custom items with lore and model data
-  - Adjustable shop size (9-54 slots)
-  - Price editing system
-  - Purchase confirmation interface
-  - **NEW v1.2.7**: Customize shop GUI title via config
-  - **NEW v1.2.7**: Per-item display names and lore (editable via commands)
-  - **NEW v1.2.7**: Database-backed item customization with full color code support
+- **Shard Economy**: Thread-safe in-memory balance cache with async **SQLite (WAL)** or **MySQL (HikariCP)** persistence and automatic schema migrations.
+- **Secure Customizable Shop (`/store`)**:
+  - Backed by custom `InventoryHolder` GUIs (zero item-stealing or drag exploits).
+  - Supports custom items, enchantments, NBT/components across 1.17–1.21+.
+  - Customizable GUI title, size (9–54), per-item display names, and multi-line lore with legacy (`&`) and hex (`&#RRGGBB`) colors.
+  - Built-in purchase confirmation menu.
+- **Shard Transfers (`/transfer`, `/shardspay`, `/shards pay`)**:
+  - Interactive confirmation GUI, min/max limits, and balance validation.
+- **Multiple Earning Methods**:
+  - **Playtime Rewards**: Configurable interval and amount.
+  - **PvP Kill Rewards**: Per-victim cooldown to prevent kill farming.
+  - **AFK Mode (`/afk`)**: Persistent AFK location, movement-checked countdown BossBar, ActionBar timer, damage/interaction protection, and automatic return on exit or restart.
+  - **Daily Login Rewards**: Configurable streak multipliers (`easy`, `mid`, `hard`) with multiplier cap.
+- **Cached Leaderboard (`/leaderboard`)**:
+  - Async-refreshed top 100 cache so holograms and GUIs never lag the server.
+  - Cleanly toggleable via `leaderboard.enabled`.
+- **Integrations & Developer API**:
+  - **PlaceholderAPI**: Player and server-wide (hologram) placeholders.
+  - **Vault (Optional)**: Can register as a Vault Economy provider for plugins like UltraCosmetics.
+  - **Java API**: Simple `XShardsAPI` for third-party plugins.
 
-- 🔄 **Shard Transfer System**
-  - Send shards to other players
-  - GUI confirmation dialog
-  - Automatic validation and balance checking
+---
 
-- 🏆 **Leaderboard System**
-  - View top players by shard count
-  - GUI with player heads and rankings
-  - Pagination support (7 players per page)
-  - Database sorting and tracking
+## Requirements
 
-- 📅 **Daily Rewards with Streaks**
-  - Daily login bonuses
-  - Streak multiplier system (Easy/Mid/Hard)
-  - Auto-reset on missed days
-  - Fully configurable multipliers
+- **Minecraft Server**: Spigot, Paper, or Purpur **1.17 – 1.21+**
+- **Java**: Java **17** or newer
+- **Optional**: [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/), [Vault](https://www.spigotmc.org/resources/vault.34315/)
 
-- 💤 **Advanced AFK System**
-  - Persistent location storage
-  - Automatic return to previous location
-  - 5-second countdown with movement detection
-  - Free movement while in AFK mode
-  - Safe teleportation system
-  - Configurable earning rates
-  - Protection from damage while AFK
-  - Dedicated world support (recommended)
-  - Seamless server restart handling
-  - Anti-abuse measures
+---
 
-## Earning Methods
+## Installation & Setup
 
-1. **Playtime Rewards**
-   - Earn shards by staying online
-   - Configurable interval and amount
+1. Download `XShards-2.0.0.jar` (or build from source with `mvn clean package`).
+2. Drop the JAR into your server's `plugins/` folder.
+3. Start or restart your server.
+4. Edit `plugins/XShards/config.yml` and `plugins/XShards/messages.yml` to customize settings.
+5. Run `/xshards reload` to apply changes without restarting.
 
-2. **PvP Rewards**
-   - Earn shards from player kills
-   - 24-hour cooldown per player killed
-   - Configurable amount
+### Building from Source
 
-3. **AFK Rewards**
-   - Earn shards while in AFK mode
-   - Configurable interval and amount
-   - 5-second countdown with movement detection
-   - Safe teleportation system
-   - Persistent location storage
-   - Dedicated world support for optimal performance
-
-## Commands
-
-### General Commands
-- `/shards` - Check your shard balance
-- `/store` - Open the shard shop
-- `/afk` - Enter AFK mode
-- `/quitafk` - Exit AFK mode
-- `/transfer <player> <amount>` - Transfer shards to another player
-- `/leaderboard [page]` - View the shards leaderboard
-- `/shards remove <player> <amount>` - Remove shards from a player (Admin)
-
-### Admin Commands
-- `/store edit <slot> <price>` - Edit item price in shop
-- `/store editname <slot> <name>` - Set custom display name for shop item
-- `/store editlore <slot> <line1|line2|...>` - Set lore for shop item (use | to separate lines)
-- `/store add <slot> <price>` - Add item to shop
-- `/store remove <slot>` - Remove item from shop
-- `/shards give <player> <amount>` - Give shards to a player
-- `/shards remove <player> <amount>` - Remove shards from a player
-- `/setafk` - Set AFK location
-- `/afkremove` - Remove AFK location
-- `/xshards reload` - Reload plugin configuration
-- `/xshards help` - Show help menu
-
-## Permissions
-
-- `xshards.use` - Access to basic commands (default: true)
-- `xshards.admin` - Access to admin commands (default: op)
-- `xshards.transfer` - Access to shard transfer command (default: true)
-- `xshards.leaderboard` - Access to leaderboard (default: true)
-
-## Configuration
-
-```yaml
-# Storage configuration
-storage:
-  type: sqlite # Storage type: 'mysql' or 'sqlite'
-  # MySQL Configuration
-  mysql:
-    host: localhost
-    port: 3306
-    database: xshards
-    user: root
-    password: password
-  # SQLite Configuration
-  sqlite:
-    file: plugins/XShards/storage/xshards.db
-
-# Store settings
-store:
-  size: 54  # GUI size (9, 18, 27, 36, 45, 54)
-  title: "&6Shard Shop"  # Customize the shop GUI title
-  default-lore:
-    - "&7Price: {price} shards"  # Global lore for all shop items
-  items: {}  # Per-item customization: slot: { display-name: "Name", lore: ["line1"] }
-
-# Shard earning methods
-earning:
-  playtime:
-    enabled: true
-    interval: 3600000  # 1 hour in milliseconds
-    amount: 3
-
-  kills:
-    enabled: true
-    amount: 10
-
-  afk:
-    enabled: true
-    interval: 30  # seconds
-    amount: 1
-    countdown: 5  # seconds to wait before teleporting
-    # We highly recommend setting up a dedicated world for AFK using MultiVerse-Core
-
-# PlaceholderAPI Integration
-placeholderapi: true
+```bash
+git clone https://github.com/Akar1881/XShards.git
+cd XShards
+mvn clean package
 ```
 
-## PlaceholderAPI Integration
+The shaded plugin JAR will be generated at `target/XShards-2.0.0.jar`.
 
-Available placeholders:
-- `%xshards_playershards%` - Shows player's current shard balance
-- `%xshards_top_name_<rank>%` - Shows name of player at specific rank (e.g., `%xshards_top_name_1%`)
-- `%xshards_top_shards_<rank>%` - Shows shards of player at specific rank (e.g., `%xshards_top_shards_1%`)
+---
 
-### Creating a Hologram Leaderboard
-You can use these placeholders with plugins like **DecentHolograms** or **HolographicDisplays**:
-1. Create a hologram
-2. Add lines using the placeholders:
-   - `&6#1 &e%xshards_top_name_1% &f- &b%xshards_top_shards_1% Shards`
-   - `&6#2 &e%xshards_top_name_2% &f- &b%xshards_top_shards_2% Shards`
-   ... and so on for as many ranks as you want!
+## Quick Command Reference
 
-1. Download the plugin JAR file
-2. Place it in your server's `plugins` folder
-3. Restart the server
-4. Configure the plugin in `plugins/Xshards/config.yml`
+| Command | Aliases | Description | Permission |
+| :--- | :--- | :--- | :--- |
+| `/shards` | `/shard` | Check your shard balance | `xshards.use` |
+| `/shards pay <player> <amount>` | `/transfer`, `/shardspay` | Send shards to another player | `xshards.transfer` |
+| `/store` | `/shardshop`, `/sshop` | Open the shard shop | `xshards.shop` |
+| `/leaderboard [page]` | `/shardstop`, `/lb` | View the top shard holders | `xshards.leaderboard` |
+| `/afk` / `/quitafk` | — | Enter or exit AFK mode | `xshards.use` |
+| `/shards <give\|remove\|set> <player> <amount>` | — | Modify a player's shards (Console & In-game) | `xshards.admin` |
+| `/store add <slot> <price>` | — | Add held item to the shop | `xshards.admin` |
+| `/store edit <slot> <price>` | — | Change item price | `xshards.admin` |
+| `/store editname <slot> <name>` | — | Set custom item display name | `xshards.admin` |
+| `/store editlore <slot> <l1\|l2>` | — | Set custom item lore (`\|` = newline) | `xshards.admin` |
+| `/store remove <slot>` | — | Remove item from the shop | `xshards.admin` |
+| `/setafk` / `/afkremove` | — | Set or remove the AFK area | `xshards.admin` |
+| `/xshards <reload\|help\|info>` | — | Reload config or view plugin info | `xshards.admin` |
 
-## Support
+---
 
-For support, please open an issue on our GitHub repository.
+## PlaceholderAPI Placeholders
+
+| Placeholder | Description |
+| :--- | :--- |
+| `%xshards_shards%` | Player's current shard balance |
+| `%xshards_playershards%` | Alias for `%xshards_shards%` (backwards-compatible) |
+| `%xshards_shards_formatted%` | Comma-formatted shard balance (e.g. `1,250`) |
+| `%xshards_rank%` | Player's current leaderboard rank |
+| `%xshards_streak%` | Player's current daily login streak |
+| `%xshards_top_name_<rank>%` | Name of the player at `<rank>` (works in holograms!) |
+| `%xshards_top_shards_<rank>%` | Shard count of the player at `<rank>` |
+
+---
+
+## Documentation
+
+- [Commands & Permissions](docs/COMMANDS.md)
+- [Configuration Guide](docs/CONFIGURATION.md)
+- [Developer API & Integrations](docs/API.md)
+- [Changelog](CHANGELOG.md)
+
+---
 
 ## License
 
-This project is licensed under the GNUV3 License - see the LICENSE file for details.
+Licensed under the GNU General Public License v3.0. See [LICENSE](LICENSE) for details.

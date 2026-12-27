@@ -1,50 +1,64 @@
-name: Xshards
-version: 1.2.9
-main: com.xshards.Xshards
-api-version: 1.17
+name: XShards
+version: '${project.version}'
+main: com.xshards.XShards
+api-version: '1.17'
+authors: [Akar1881]
+description: Modern shard economy, customizable shop, AFK rewards, daily streaks, and leaderboards.
+softdepend:
+  - PlaceholderAPI
+  - Vault
 
 commands:
   shards:
-    description: Check your shard balance
-    usage: /<command>
+    description: Check your shard balance or manage player shards
+    usage: /<command> [balance|give|remove|set|pay]
+    aliases: [shard]
   store:
-    description: Access the shard shop
-    usage: /<command> [edit <slot> <price>]
-  afk:
-    description: Set yourself as AFK
-    usage: /<command>
-  setafk:
-    description: Set your AFK location
-    usage: /<command>
-  quitafk:
-    description: Quit AFK mode
-    usage: /<command>
-  afkremove:
-    description: Remove your AFK location
-    usage: /<command>
-  xshards:
-    description: Plugin management commands
-    usage: /<command> [reload|help]
+    description: Open or manage the shard shop
+    usage: /<command> [add|remove|edit|editname|editlore]
+    aliases: [shardshop, sshop]
   transfer:
-    description: Transfer shards to other players
+    description: Transfer shards to another player
     usage: /<command> <player> <amount>
+    aliases: [shardspay, shardpay, payshards]
   leaderboard:
     description: View the shards leaderboard
     usage: /<command> [page]
+    aliases: [shardstop, topShards, lb]
+  afk:
+    description: Enter AFK mode to earn shards
+    usage: /<command>
+  quitafk:
+    description: Exit AFK mode
+    usage: /<command>
+  setafk:
+    description: Set the server AFK location
+    usage: /<command>
+  afkremove:
+    description: Remove the server AFK location
+    usage: /<command>
+  xshards:
+    description: XShards plugin management commands
+    usage: /<command> [reload|help|info]
 
 permissions:
   xshards.use:
-    description: Allows access to shard and AFK commands
+    description: Access to basic shard and AFK commands
     default: true
-  xshards.admin:
-    description: Allows access to admin commands
-    default: op
+  xshards.shop:
+    description: Access to open and purchase from the shard shop
+    default: true
   xshards.transfer:
-    description: Allows transferring shards to other players
+    description: Transfer shards to other players
     default: true
   xshards.leaderboard:
-    description: Allows viewing the leaderboard
+    description: View the shards leaderboard
     default: true
-
-softdepend:
-  - PlaceholderAPI
+  xshards.admin:
+    description: Full administrative access to XShards
+    default: op
+    children:
+      xshards.use: true
+      xshards.shop: true
+      xshards.transfer: true
+      xshards.leaderboard: true

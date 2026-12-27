@@ -1,86 +1,110 @@
-# Configuration for Xshards plugin
+# ==============================================================================
+#  XShards Configuration (v2.0.0)
+#  Supports Spigot / Paper / Purpur 1.17 - 1.21+
+# ==============================================================================
 
-# Storage configuration
+# Storage Configuration
 storage:
-  type: sqlite # Storage type: 'mysql' or 'sqlite'
-  # MySQL Configuration
-  # Uncomment the following lines to use MySQL instead of SQLite
-  # Make sure to configure your MySQL settings below
+  # Supported types: sqlite, mysql
+  type: sqlite
+
+  sqlite:
+    # Relative to plugins/XShards/ folder (prevents duplicate plugin folders)
+    file: storage/xshards.db
+
   mysql:
     host: localhost
     port: 3306
     database: xshards
     user: root
     password: password
-  # SQLite Configuration
-  # SQLite is used by default, so you can leave this as is
-  sqlite:
-    file: plugins/Xshards/storage/xshards.db
+    use-ssl: false
+    pool-size: 10
 
-# Store settings
+# Vault Economy Integration (Optional)
+# When enabled and Vault is installed, XShards registers as a Vault Economy provider
+# so other plugins (like UltraCosmetics) can interact with Shards if desired.
+# Set to false if you already have EssentialsX / another primary Vault economy!
+vault:
+  register-as-economy: false
+
+# Shard Shop Settings
 store:
-  size: 54 # GUI size (9, 18, 27, 36, 45, 54)
-  # Customize the shop GUI title
-  title: "&6Shard Shop"
-  # Add custom lore to all shop items (supports multiple lines and color codes)
-  # Leave empty list [] to use default lore
+  enabled: true
+  # GUI size: must be a multiple of 9 between 9 and 54
+  size: 54
+  # Supports legacy (&a) and hex (&#FF55FF) color codes
+  title: "&6&lShard Shop"
+  confirm-title: "&a&lConfirm Purchase"
+  # Default lore applied to shop items that do not have custom lore
+  # Placeholders: {price}
   default-lore:
-    - "&7Price: {price} shards"
-  # Per-item customization: slot number -> custom settings
-  # Format: slot: { display-name: "Custom Name", lore: ["line1", "line2"] }
-  # Example: 0: { display-name: "&6Golden Apple", lore: ["&7Heals 4 hearts", "&7Price: {price} shards"] }
-  items: {}
+    - "&7Price: &d{price} &fShards"
+    - ""
+    - "&eClick to purchase!"
 
-# Shard earning methods (enable/disable)
+# Shard Earning Methods
 earning:
   playtime:
     enabled: true
-    interval: 3600000 # Time interval in milliseconds (1 hour = 3600000 ms)
-    amount: 3 # Number of shards earned per interval
-    message-enabled: true # Send message when shards are earned
-  
+    # Interval in seconds (3600 = 1 hour)
+    interval-seconds: 3600
+    amount: 3
+    message-enabled: true
+
   kills:
     enabled: true
-    amount: 10 # Number of shards earned per player kill
-    message-enabled: true # Send message when shards are earned
-    
+    amount: 10
+    # Cooldown in hours per victim to prevent kill farming (0 to disable)
+    cooldown-hours: 24
+    message-enabled: true
+
   afk:
     enabled: true
-    interval: 30 # Seconds between earnings
-    amount: 1 # Number of shards earned per interval
-    countdown: 5 # Seconds to wait before teleporting to AFK location
-    message-enabled: true # Send message when shards are earned
-    # We highly recommend setting up a dedicated world for AFK using MultiVerse-Core
-    # This improves server performance and reduces potential bugs
+    # Interval in seconds between AFK shard rewards
+    interval-seconds: 30
+    amount: 1
+    # Countdown in seconds before teleporting to the AFK area
+    countdown-seconds: 5
+    # Disallow setting AFK location in Nether/End
+    block-nether-end: true
+    message-enabled: true
 
-# Daily Rewards System
+# Daily Login Rewards & Streak System
 daily-rewards:
-  enabled: true # Enable/disable daily rewards
-  amount: 10 # Number of shards given per day
-  
-  # Streak/Multiplier System
+  enabled: true
+  amount: 10
   streak:
-    enabled: true # Enable/disable streak multiplier
-    increment: 0.1 # Multiplier increase per stage completion (e.g., 0.1x each time)
-    # Choose ONE active stage: easy, mid, or hard
-    # Only one stage can be active at a time
-    active_stage: easy # Options: easy, mid, hard
-    
-    # Stage difficulties (only active_stage is used)
-    easy:
-      interval: 1 # Multiplier increases every 1 day of consecutive logins
-    mid:
-      interval: 3 # Multiplier increases every 3 days of consecutive logins
-    hard:
-      interval: 7 # Multiplier increases every 7 days of consecutive logins
+    enabled: true
+    # Multiplier added each time a stage interval is reached
+    increment: 0.1
+    # Maximum multiplier cap (0 for unlimited)
+    max-multiplier: 5.0
+    # Active difficulty stage: easy, mid, hard
+    active-stage: easy
+    stages:
+      easy:
+        interval: 1
+      mid:
+        interval: 3
+      hard:
+        interval: 7
 
-# Shard Transfer System
+# Shard Transfers (/transfer, /shardspay, /shards pay)
 transfer:
-  enabled: true # Enable/disable shard transfers between players
+  enabled: true
+  confirm-title: "&6&lConfirm Transfer"
+  min-amount: 1
+  # Set to 0 for no maximum limit
+  max-amount: 0
 
-# Leaderboard System
+# Leaderboard (/leaderboard, /shardstop)
 leaderboard:
-  enabled: true # Enable/disable leaderboard
+  enabled: true
+  title: "&6&lShards Leaderboard"
+  # How often (in seconds) the cached leaderboard refreshes from the database
+  cache-refresh-seconds: 30
 
 # PlaceholderAPI Integration
-placeholderapi: true
+placeholderapi:
+  enabled: true

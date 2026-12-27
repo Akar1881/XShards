@@ -1,163 +1,174 @@
 package com.xshards;
 
+import com.xshards.api.XShardsAPI;
+import com.xshards.command.AfkCommandHandler;
+import com.xshards.command.LeaderboardCommand;
+import com.xshards.command.ShardsCommand;
+import com.xshards.command.StoreCommand;
+import com.xshards.command.TransferCommand;
+import com.xshards.command.XShardsAdminCommand;
+import com.xshards.config.MessageManager;
+import com.xshards.gui.MenuListener;
+import com.xshards.hook.PlaceholderHook;
+import com.xshards.hook.VaultHook;
+import com.xshards.listener.AfkListener;
+import com.xshards.listener.ShardListener;
+import com.xshards.manager.AfkManager;
+import com.xshards.manager.DailyRewardManager;
+import com.xshards.manager.LeaderboardManager;
+import com.xshards.manager.ShardManager;
+import com.xshards.manager.ShopManager;
+import com.xshards.storage.DatabaseManager;
 import org.bukkit.Bukkit;
-import org.bukkit.entity.Player;
+import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import java.io.File;
-
-public class Xshards extends JavaPlugin {
+/**
+ * Main entrypoint for XShards v2.0.0.
+ */
+public class XShards extends JavaPlugin {
+    private MessageManager messageManager;
+    private DatabaseManager databaseManager;
     private ShardManager shardManager;
     private ShopManager shopManager;
     private AfkManager afkManager;
-    private DatabaseManager databaseManager;
-    private MessageManager messageManager;
     private DailyRewardManager dailyRewardManager;
     private LeaderboardManager leaderboardManager;
-    private TransferListener transferListener;
+    private ShardListener shardListener;
 
     @Override
     public void onEnable() {
-        // Initialize ActionBarUtil
-        com.xshards.utils.ActionBarUtil.initialize();
-        
-        // Save the default config if it doesn't exist
         saveDefaultConfig();
 
-        // Create storage directory if it doesn't exist
-        File storageDir = new File(getDataFolder(), "storage");
-        if (!storageDir.exists()) {
-            storageDir.mkdirs();
-        }
+        this.messageManager = new MessageManager(this);
+        this.databaseManager = new DatabaseManager(this);
+        this.shardManager = new ShardManager(this, databaseManager);
+        this.shopManager = new ShopManager(this, databaseManager);
+        this.afkManager = new AfkManager(this, databaseManager, shardManager, messageManager);
+        this.dailyRewardManager = new DailyRewardManager(this, databaseManager, shardManager, messageManager);
+        this.leaderboardManager = new LeaderboardManager(this, databaseManager);
 
-        // Initialize message manager
-        messageManager = new MessageManager(this);
-        
-        // Initialize database manager first
-        databaseManager = new DatabaseManager(this);
-        
-        // Initialize managers
-        shardManager = new ShardManager(this);
-        shopManager = new ShopManager(this);
-        afkManager = new AfkManager(this, messageManager);
-        dailyRewardManager = new DailyRewardManager(this, databaseManager, messageManager);
-        leaderboardManager = new LeaderboardManager(this, databaseManager, messageManager);
-        transferListener = new TransferListener(shardManager, messageManager);
+        registerCommands();
+        registerListeners();
+        registerHooks();
 
-        // Register commands and listeners
-        getCommand("shards").setExecutor(new ShardCommand(shardManager, messageManager));
-        getCommand("store").setExecutor(new ShopCommand(shopManager, messageManager));
-        getCommand("xshards").setExecutor(new XshardsCommand(this, messageManager));
-        getCommand("afk").setExecutor(new AfkCommand(afkManager, messageManager));
-        getCommand("setafk").setExecutor(new SetAfkCommand(afkManager, messageManager));
-        getCommand("quitafk").setExecutor(new QuitAfkCommand(afkManager, messageManager));
-        getCommand("afkremove").setExecutor(new AfkRemoveCommand(afkManager, messageManager));
-        getCommand("transfer").setExecutor(new TransferCommand(shardManager, messageManager));
-        getCommand("leaderboard").setExecutor(new LeaderboardCommand(leaderboardManager, messageManager));
-        getServer().getPluginManager().registerEvents(new ShardListener(shardManager, this, messageManager), this);
-        getServer().getPluginManager().registerEvents(new ShopListener(shopManager, shardManager, messageManager), this);
-        getServer().getPluginManager().registerEvents(new AfkListener(afkManager, messageManager), this);
-        getServer().getPluginManager().registerEvents(new DailyRewardListener(dailyRewardManager), this);
-        getServer().getPluginManager().registerEvents(new LeaderboardListener(leaderboardManager), this);
-        getServer().getPluginManager().registerEvents(transferListener, this);
-
-        // PlaceholderAPI integration
-        if (getServer().getPluginManager().getPlugin("PlaceholderAPI") != null) {
-            new XshardsPlaceholder(this, shardManager).register();
-            getLogger().info("PlaceholderAPI detected. Shards placeholders registered!");
-        } else {
-            getLogger().warning("PlaceholderAPI not found. Placeholders will not be available.");
-        }
-
-        // Clear any lingering AFK data from previous server session
-        try (java.sql.Connection conn = databaseManager.getConnection();
-             java.sql.PreparedStatement stmt = conn.prepareStatement("DELETE FROM afk_status")) {
-            stmt.executeUpdate();
-            getLogger().info("AFK status data has been reset on server startup.");
-        } catch (Exception e) {
-            getLogger().warning("Failed to clear AFK status data: " + e.getMessage());
-        }
-
-        getLogger().info("Xshards v" + getDescription().getVersion() + " has been enabled!");
+        XShardsAPI.init(this);
+        getLogger().info("XShards v" + getDescription().getVersion() + " enabled successfully!");
     }
 
     @Override
     public void onDisable() {
-        // Check if managers were initialized properly
+        XShardsAPI.shutdown();
+        if (shardListener != null) {
+            shardListener.shutdown();
+        }
+        if (leaderboardManager != null) {
+            leaderboardManager.shutdown();
+        }
         if (afkManager != null) {
-            // Remove all players from AFK mode
-            for (Player player : Bukkit.getOnlinePlayers()) {
-                if (afkManager.isAfk(player)) {
-                    afkManager.quitAfk(player);
-                }
-            }
+            afkManager.shutdown();
         }
-
-        // Save all data if managers were initialized
         if (shardManager != null) {
-            shardManager.saveAllPlayerData();
+            shardManager.saveAllSync();
         }
-        
-        if (shopManager != null) {
-            shopManager.saveShopData();
-        }
-        
-        // Close database connection
         if (databaseManager != null) {
             databaseManager.close();
         }
-        
-        getLogger().info("Xshards has been disabled.");
+        getLogger().info("XShards disabled.");
     }
 
-    // No longer needed as we're not using YAML files
+    private void registerCommands() {
+        ShardsCommand shardsCmd = new ShardsCommand(this);
+        bindCommand("shards", shardsCmd, shardsCmd);
 
-    public ShardManager getShardManager() {
-        return this.shardManager;
+        StoreCommand storeCmd = new StoreCommand(this);
+        bindCommand("store", storeCmd, storeCmd);
+
+        TransferCommand transferCmd = new TransferCommand(this);
+        bindCommand("transfer", transferCmd, transferCmd);
+
+        bindCommand("leaderboard", new LeaderboardCommand(this), null);
+
+        AfkCommandHandler afkCmd = new AfkCommandHandler(this);
+        bindCommand("afk", afkCmd, null);
+        bindCommand("quitafk", afkCmd, null);
+        bindCommand("setafk", afkCmd, null);
+        bindCommand("afkremove", afkCmd, null);
+
+        XShardsAdminCommand adminCmd = new XShardsAdminCommand(this);
+        bindCommand("xshards", adminCmd, adminCmd);
     }
 
-    public ShopManager getShopManager() {
-        return this.shopManager;
+    private void bindCommand(String name, org.bukkit.command.CommandExecutor executor,
+                             org.bukkit.command.TabCompleter completer) {
+        PluginCommand cmd = getCommand(name);
+        if (cmd != null) {
+            cmd.setExecutor(executor);
+            if (completer != null) {
+                cmd.setTabCompleter(completer);
+            }
+        }
     }
 
-    public AfkManager getAfkManager() {
-        return this.afkManager;
-    }
-    
-    public DatabaseManager getDatabaseManager() {
-        return this.databaseManager;
-    }
-
-    public MessageManager getMessageManager() {
-        return this.messageManager;
+    private void registerListeners() {
+        this.shardListener = new ShardListener(this);
+        getServer().getPluginManager().registerEvents(shardListener, this);
+        getServer().getPluginManager().registerEvents(new AfkListener(this), this);
+        getServer().getPluginManager().registerEvents(new MenuListener(), this);
     }
 
-    public DailyRewardManager getDailyRewardManager() {
-        return this.dailyRewardManager;
-    }
-
-    public LeaderboardManager getLeaderboardManager() {
-        return this.leaderboardManager;
+    private void registerHooks() {
+        if (getConfig().getBoolean("placeholderapi.enabled", true)
+                && Bukkit.getPluginManager().getPlugin("PlaceholderAPI") != null) {
+            new PlaceholderHook(this).register();
+            getLogger().info("PlaceholderAPI hooked successfully.");
+        }
+        VaultHook.registerIfEnabled(this);
     }
 
     public void reloadPlugin() {
+        String previousStorage = databaseManager.getStorageType();
         reloadConfig();
         messageManager.reload();
-        
-        // Reload database connection if storage type changed
-        String currentStorageType = databaseManager.getStorageType();
-        String configStorageType = getConfig().getString("storage.type", "sqlite");
-        
-        if (!currentStorageType.equals(configStorageType)) {
-            getLogger().info("Storage type changed from " + currentStorageType + " to " + configStorageType + ". Reconnecting...");
-            databaseManager.close();
-            databaseManager = new DatabaseManager(this);
-            
-            // Reload all data
-            shardManager.loadAllPlayerData();
-            shopManager.loadShopData();
-            afkManager.loadAfkData();
+
+        String newStorage = getConfig().getString("storage.type", "sqlite").toLowerCase();
+        if (!previousStorage.equals(newStorage)) {
+            getLogger().info("Storage type changed (" + previousStorage + " -> " + newStorage + "). Reconnecting...");
+            shardManager.saveAllSync();
+            databaseManager.connect();
+            shardManager.loadAll();
+            shopManager.loadAll();
             afkManager.loadAfkLocation();
         }
+        shardListener.startPlaytimeTask();
+        leaderboardManager.startRefreshTask();
+    }
+
+    public MessageManager getMessageManager() {
+        return messageManager;
+    }
+
+    public DatabaseManager getDatabaseManager() {
+        return databaseManager;
+    }
+
+    public ShardManager getShardManager() {
+        return shardManager;
+    }
+
+    public ShopManager getShopManager() {
+        return shopManager;
+    }
+
+    public AfkManager getAfkManager() {
+        return afkManager;
+    }
+
+    public DailyRewardManager getDailyRewardManager() {
+        return dailyRewardManager;
+    }
+
+    public LeaderboardManager getLeaderboardManager() {
+        return leaderboardManager;
     }
 }

@@ -1,120 +1,103 @@
-# Xshards Plugin - Messages Configuration
-# Use & for color codes (e.g., &a for green, &c for red, &e for yellow)
-# See https://wiki.ess3.net/wiki/Color_Codes for color code reference
-# 
-# To disable a message, set it to an empty string (e.g., message.key: "")
-# Global toggle: if set to false, all messages except errors will be disabled
+# ==============================================================================
+#  XShards Messages Configuration
+#  Supports legacy color codes (&a, &l) and hex colors (&#FFAA00)
+#  Set any message to "" (empty string) to silence it.
+# ==============================================================================
+
 settings:
+  prefix: "&6[XShards] &r"
+  use-prefix: false
   messages-enabled: true
 
-# Command Execution Messages
-command.only-player: "&cThis command can only be executed by a player."
-command.only-console: "&cThis command can only be run by players."
-command.no-permission: "&cYou don't have permission to use this command."
+# General / Commands
+command:
+  only-player: "&cThis command can only be executed by a player."
+  no-permission: "&cYou don't have permission to use this command."
+  feature-disabled: "&cThis feature is currently disabled."
+  player-not-found: "&cPlayer '{player}' was not found."
+  invalid-number: "&cInvalid number. Please enter a valid positive number."
 
-# Shard Commands
-shards.balance: "You have {amount} shards."
-shards.received: "You have received {amount} shards from {sender}!"
-shards.given: "You have given {amount} shards to {player}."
-shards.removed: "You have removed {amount} shards from {player}."
-shards.taken: "An admin has taken {amount} shards from you."
-shards.invalid-amount: "&cInvalid amount. Please enter a number."
-shards.player-not-found: "&cPlayer not found."
-shards.console-usage: "&cConsole usage: /shards <give/remove> <player> <amount>"
-shards.usage: "&cUsage: /shards or /shards <give/remove> <player> <amount>"
-shards.playtime-earned: "&aYou earned {amount} shards for staying online!"
-shards.kill-earned: "&aYou earned {amount} shards for killing {player}"
-shards.kill-cooldown: "&cYou can only earn shards from killing {player} once every 24 hours."
+# Shards Commands
+shards:
+  balance: "&aYou have &d{amount} &ashards."
+  balance-other: "&e{player} &ahas &d{amount} &ashards."
+  given: "&aYou gave &d{amount} &ashards to &e{player}&a."
+  received: "&aYou received &d{amount} &ashards from &e{sender}&a!"
+  removed: "&aYou removed &d{amount} &ashards from &e{player}&a."
+  taken: "&cAn admin removed &d{amount} &cshards from your balance."
+  set-admin: "&aSet &e{player}&a's shard balance to &d{amount}&a."
+  set-target: "&eYour shard balance was set to &d{amount}&e."
+  usage: "&cUsage: /shards [balance|give|remove|set|pay]"
+  playtime-earned: "&aYou earned &d{amount} &ashards for playing!"
+  kill-earned: "&aYou earned &d{amount} &ashards for killing &e{player}&a!"
+  kill-cooldown: "&cYou can only earn shards from killing &e{player} &conce every {hours}h."
 
-# Shop Messages
-shop.insufficient-shards: "&cYou don't have enough shards to purchase this item."
-shop.purchase-success: "&aYou have purchased {item} for {price} shards!"
-shop.purchase-cancelled: "&cPurchase canceled."
-shop.command-only-player: "&cThis command can only be run by players."
-shop.edit-usage: "&cUsage: /store edit <slot> <price>"
-shop.edit-success: "&aPrice updated for item in slot {slot} to {price} shards."
-shop.add-usage: "&cUsage: /store add <slot> <price>"
-shop.add-no-item: "&cYou must hold an item to add to the shop."
-shop.add-success: "&aItem added to shop in slot {slot} for {price} shards."
-shop.remove-usage: "&cUsage: /store remove <slot>"
-shop.remove-success: "&aItem removed from slot {slot}"
-shop.no-item-in-slot: "&cNo item exists in slot {slot}"
-shop.invalid-number: "&cInvalid slot or price number."
-shop.usage: "&cUsage: /store or /store edit <slot> <price> or /store add <slot> <price> or /store remove <slot>"
+# Shop
+shop:
+  disabled: "&cThe shard shop is currently disabled."
+  insufficient-shards: "&cYou don't have enough shards! Required: &d{price}&c."
+  purchase-success: "&aPurchased &e{item} &afor &d{price} &ashards!"
+  purchase-cancelled: "&cPurchase cancelled."
+  add-no-item: "&cYou must hold an item in your main hand to add it to the shop."
+  add-success: "&aAdded item to slot &e{slot} &afor &d{price} &ashards."
+  edit-success: "&aUpdated price of slot &e{slot} &ato &d{price} &ashards."
+  editname-success: "&aUpdated display name of slot &e{slot}&a."
+  editlore-success: "&aUpdated lore of slot &e{slot}&a."
+  remove-success: "&aRemoved item from slot &e{slot}&a."
+  no-item-in-slot: "&cNo item exists in slot &e{slot}&c."
+  invalid-slot: "&cSlot must be between 0 and {max}."
+  usage: "&cUsage: /store [add <slot> <price> | edit <slot> <price> | editname <slot> <name> | editlore <slot> <line1|line2> | remove <slot>]"
 
-# AFK Mode Messages
-afk.disabled: "&cAFK mode is currently disabled."
-afk.already-afk: "&cYou are already in AFK mode. Use /quitafk to exit."
-afk.already-pending: "&cYou are already in the process of entering AFK mode."
-afk.removed-on-join: "&aYou have been automatically removed from AFK mode."
-afk.commands-blocked: "&cYou can't use commands while in AFK mode. Use /quitafk to exit AFK mode."
-afk.interaction-blocked: "&cYou are in AFK mode. Use /quitafk to exit."
-afk.invalid-world: "&cYou cannot set AFK location in the Nether or End worlds!"
-afk.invalid-world-info: "&eWe recommend using a custom world for AFK (use MultiVerse-Core plugin)."
-afk.location-set: "&aAFK location has been set!"
-afk.not-in-afk: "&cYou were not in AFK mode."
-afk.no-location: "&cAFK location is not set! An admin needs to set it with /setafk"
-afk.startup-message: "&eStand still! Teleporting to AFK in 5 seconds..."
-afk.teleport-countdown: "&eAFK teleport in {seconds}..."
-afk.teleport-boss-bar: "&6AFK Teleport in 5 seconds... Stand still!"
-afk.teleport-cancelled: "&cAFK teleport cancelled - you moved!"
-afk.teleport-cancelled-manual: "&eAFK teleport cancelled."
-afk.entered-mode: "&aYou are now in AFK mode!"
-afk.exited-mode: "&aYou have quit AFK mode."
-afk.exited-mode-no-location: "&eYou have quit AFK mode. Your previous location could not be found."
-afk.earned: "&aYou earned {amount} shard(s) while AFK!"
-afk.earn-countdown: "&dEarn shards in {seconds}s"
-afk.set-admin-message: "&aYour AFK location has been set to your current position!"
-afk.set-info-1: "&eNote: We recommend setting AFK location in a custom world for optimal performance."
-afk.set-info-2: "&eYou can use MultiVerse-Core plugin to create a dedicated AFK world."
-afk.remove-success: "&aThe AFK location has been removed!"
-afk.remove-only-player: "&cOnly players can remove the AFK location."
+# Transfers
+transfer:
+  disabled: "&cShard transfers are currently disabled."
+  usage: "&cUsage: /transfer <player> <amount>"
+  cannot-self: "&cYou cannot transfer shards to yourself."
+  invalid-amount: "&cAmount must be at least {min}."
+  max-amount-exceeded: "&cMaximum transfer amount is {max}."
+  insufficient: "&cYou don't have enough shards to transfer &d{amount}&c."
+  recipient-offline: "&cThe recipient went offline. Transfer cancelled."
+  success-sender: "&aTransferred &d{amount} &ashards to &e{player}&a!"
+  success-recipient: "&aYou received &d{amount} &ashards from &e{player}&a!"
+  cancelled: "&cTransfer cancelled."
 
-# Xshards General Messages
-xshards.reloaded: "&aXshards configuration reloaded!"
-xshards.unknown-command: "&cUnknown command. Use /xshards help for commands."
+# AFK System
+afk:
+  disabled: "&cAFK mode is currently disabled."
+  already-afk: "&cYou are already in AFK mode. Use /quitafk to exit."
+  already-pending: "&cYou are already teleporting to AFK mode."
+  not-in-afk: "&cYou are not in AFK mode."
+  no-location: "&cAFK location is not set! An admin must set it with /setafk."
+  invalid-world: "&cYou cannot set the AFK location in the Nether or End."
+  location-set: "&aAFK location has been set to your current position!"
+  location-removed: "&aThe AFK location has been removed."
+  startup-message: "&eStand still! Teleporting to AFK in &6{seconds} &eseconds..."
+  teleport-countdown: "&eAFK teleport in &6{seconds}&e..."
+  teleport-boss-bar: "&6AFK Teleport in {seconds}s... Stand still!"
+  teleport-cancelled: "&cAFK teleport cancelled because you moved!"
+  teleport-cancelled-manual: "&eAFK teleport cancelled."
+  entered-mode: "&aYou are now in AFK mode! Use /quitafk to return."
+  exited-mode: "&aYou have exited AFK mode."
+  exited-mode-no-location: "&eExited AFK mode, but your previous location could not be restored."
+  removed-on-join: "&eYou were automatically removed from AFK mode."
+  commands-blocked: "&cYou cannot use commands while AFK. Use /quitafk to exit."
+  interaction-blocked: "&cYou are in AFK mode. Use /quitafk to exit."
+  earned: "&aYou earned &d{amount} &ashard(s) while AFK!"
+  earn-countdown: "&dNext shard in {seconds}s"
 
-# Help Menu
-xshards.help.header: "&6========== Xshards Help =========="
-xshards.help.general-title: "&eGeneral Commands:"
-xshards.help.general-shards: "&e/shards &f- Check your shard balance"
-xshards.help.general-store: "&e/store &f- Open the shard shop"
-xshards.help.general-afk: "&e/afk &f- Enter AFK mode"
-xshards.help.general-quitafk: "&e/quitafk &f- Exit AFK mode"
-xshards.help.shop-title: "&eShop Commands:"
-xshards.help.shop-edit: "&e/store edit <slot> <price> &f- Edit item price"
-xshards.help.shop-add: "&e/store add <slot> <price> &f- Add held item to shop"
-xshards.help.shop-remove: "&e/store remove <slot> &f- Remove item from shop"
-xshards.help.admin-title: "&6Admin Commands:"
-xshards.help.admin-setafk: "&e/setafk &f- Set AFK location"
-xshards.help.admin-afkremove: "&e/afkremove &f- Remove AFK location"
-xshards.help.admin-reload: "&e/xshards reload &f- Reload configuration"
-xshards.help.admin-give: "&e/shards give <player> <amount> &f- Give shards to player"
-xshards.help.earning-title: "&6Earning Methods:"
-xshards.help.earning-playtime: "&f• Playtime: Earn shards by staying online"
-xshards.help.earning-pvp: "&f• PvP: Earn shards from player kills"
-xshards.help.earning-afk: "&f• AFK: Earn shards while in AFK mode"
-xshards.help.storage-title: "&6Storage System:"
-xshards.help.storage-current: "&f• Current storage: {type}"
-xshards.help.storage-configure: "&f• Configure in config.yml to use SQLite or MySQL"
-xshards.help.footer: "&6================================"
+# Daily Rewards
+daily-reward:
+  received: "&6[Daily Reward] &aYou received &d{amount} &ashards! Come back tomorrow!"
+  streak-active: "&e[Streak] &aCurrent streak: &6{days} &adays (&d{multiplier}x &a- {stage})"
+  streak-reset: "&e[Streak] &cYour streak was reset. Starting fresh at day 1!"
 
-# Daily Rewards Messages
-daily-reward.received: "&6[Daily Reward] &aYou received {amount} shards! Come back tomorrow for more!"
-daily-reward.streak-active: "&e[Streak] &aCurrent streak: {days} days (Multiplier: {multiplier}x - {stage} stage)"
-daily-reward.streak-reset: "&e[Streak] &cYour streak has been reset. Start fresh today!"
+# Leaderboard
+leaderboard:
+  disabled: "&cThe leaderboard is currently disabled."
+  empty: "&7No players on the leaderboard yet."
+  usage: "&cUsage: /leaderboard [page]"
 
-# Transfer Messages
-transfer.disabled: "&cShard transfers are currently disabled."
-transfer.usage: "&cUsage: /transfer <player> <amount>"
-transfer.cannot-self: "&cYou cannot transfer shards to yourself."
-transfer.invalid-amount: "&cInvalid amount. Please enter a positive number."
-transfer.insufficient: "&cYou don't have enough shards to complete this transfer."
-transfer.initiated: "&eInitiating transfer of {amount} shards to {player}..."
-transfer.success-sender: "&aSuccessfully transferred {amount} shards to {player}!"
-transfer.success-recipient: "&aYou received {amount} shards from {player}!"
-transfer.cancelled: "&cTransfer cancelled."
-
-# Leaderboard Messages
-leaderboard.title: "&6Shards Leaderboard"
-leaderboard.usage: "&cUsage: /leaderboard [page]"
+# Admin / General
+xshards:
+  reloaded: "&aXShards configuration and messages reloaded!"
+  unknown-command: "&cUnknown subcommand. Use /xshards help."
