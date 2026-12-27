@@ -69,8 +69,21 @@ jobs:
           files: |
             target/XShards-${{ inputs.version }}.jar
 
+      - name: Check Modrinth secrets
+        id: modrinth_check
+        shell: bash
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          MODRINTH_PROJECT_ID: ${{ secrets.MODRINTH_PROJECT_ID }}
+        run: |
+          if [ -n "$MODRINTH_TOKEN" ] && [ -n "$MODRINTH_PROJECT_ID" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Publish to Modrinth
-        if: ${{ secrets.MODRINTH_TOKEN != '' && secrets.MODRINTH_PROJECT_ID != '' }}
+        if: steps.modrinth_check.outputs.enabled == 'true'
         uses: Kir-Antipov/mc-publish@v3.3
         with:
           modrinth-id: ${{ secrets.MODRINTH_PROJECT_ID }}
