@@ -302,7 +302,47 @@ public class AfkPalaceBuilder {
             }
         }
 
-        // 5. Grand Central Dark-Crystal Ritual Altar (at cx, cy+2, cz) + Floating Shard Obelisk
+        // 5. Grand 4-Way Staircases (+X, -X, +Z, -Z) connecting Floor 1 -> Floor 2 -> Floor 3
+        int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        for (int[] d : dirs) {
+            int dxDir = d[0];
+            int dzDir = d[1];
+            int perpX = -dzDir;
+            int perpZ = dxDir;
+
+            // Floor 1 (y=cy) -> Floor 2 (y=cy+10): runs from dist 22 to 32
+            for (int step = 1; step <= 10; step++) {
+                int dist = 21 + step;
+                for (int w = -2; w <= 2; w++) {
+                    int sx = cx + dxDir * dist + perpX * w;
+                    int sz = cz + dzDir * dist + perpZ * w;
+                    int sy = cy + step;
+                    Material stepMat = (Math.abs(w) == 2) ? Material.GILDED_BLACKSTONE : Material.POLISHED_BLACKSTONE_BRICKS;
+                    ops.add(new BlockOp(sx, sy, sz, stepMat));
+                    // Clear headspace above stair
+                    for (int h = 1; h <= 4; h++) {
+                        ops.add(new BlockOp(sx, sy + h, sz, Material.AIR));
+                    }
+                }
+            }
+
+            // Floor 2 (y=cy+10) -> Floor 3 (y=cy+20): runs from dist 32 to 42
+            for (int step = 1; step <= 10; step++) {
+                int dist = 31 + step;
+                for (int w = -2; w <= 2; w++) {
+                    int sx = cx + dxDir * dist + perpX * w;
+                    int sz = cz + dzDir * dist + perpZ * w;
+                    int sy = cy + 10 + step;
+                    Material stepMat = (Math.abs(w) == 2) ? Material.CRYING_OBSIDIAN : Material.POLISHED_BLACKSTONE_BRICKS;
+                    ops.add(new BlockOp(sx, sy, sz, stepMat));
+                    for (int h = 1; h <= 4; h++) {
+                        ops.add(new BlockOp(sx, sy + h, sz, Material.AIR));
+                    }
+                }
+            }
+        }
+
+        // 6. Grand Central Dark-Crystal Ritual Altar (at cx, cy+2, cz) + Floating Shard Obelisk
         for (int dx = -6; dx <= 6; dx++) {
             for (int dz = -6; dz <= 6; dz++) {
                 double d = Math.hypot(dx, dz);
