@@ -57,7 +57,8 @@ public class ChatPromptManager implements Listener {
             if (signLoc.getBlockY() >= player.getWorld().getMaxHeight() - 1) {
                 signLoc = player.getLocation().clone();
             }
-            Block block = signLoc.getBlock();
+            final Location finalSignLoc = signLoc;
+            Block block = finalSignLoc.getBlock();
             BlockData previousData = block.getBlockData().clone();
 
             block.setType(Material.OAK_SIGN, false);
@@ -72,7 +73,7 @@ public class ChatPromptManager implements Listener {
             sign.setLine(3, "Blank = Cancel");
             sign.update(true, false);
 
-            SignSession session = new SignSession(signLoc, previousData, onInput, onCancel);
+            SignSession session = new SignSession(finalSignLoc, previousData, onInput, onCancel);
             signSessions.put(player.getUniqueId(), session);
 
             // Open on next tick so the client receives the sign block state first
@@ -82,8 +83,8 @@ public class ChatPromptManager implements Listener {
                     return;
                 }
                 try {
-                    if (signLoc.getBlock().getState() instanceof Sign) {
-                        openSign.invoke(player, (Sign) signLoc.getBlock().getState());
+                    if (finalSignLoc.getBlock().getState() instanceof Sign) {
+                        openSign.invoke(player, (Sign) finalSignLoc.getBlock().getState());
                     }
                 } catch (Exception e) {
                     signSessions.remove(player.getUniqueId());
