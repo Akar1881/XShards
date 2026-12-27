@@ -55,7 +55,9 @@ public class CategoryItemsEditorMenu extends MenuHolder {
             ItemMeta meta = back.getItemMeta();
             if (meta != null) {
                 meta.setDisplayName(ColorUtil.colorize("&e« Back to Shop Editor"));
-                meta.setLore(ColorUtil.colorize(Arrays.asList("&7Tip: Click any empty slot while", "&7holding an item to add it!")));
+                meta.setLore(ColorUtil.colorize(Arrays.asList(
+                        "&7Tip: Click ANY item in your",
+                        "&7inventory below to add it!")));
                 back.setItemMeta(meta);
             }
             inventory.setItem(backSlot, back);
@@ -91,15 +93,46 @@ public class CategoryItemsEditorMenu extends MenuHolder {
             return;
         }
 
-        ItemStack toAdd = hand.clone();
+        promptAddItem(player, slot, hand.clone());
+    }
+
+    @Override
+    public void handleBottomClick(InventoryClickEvent event) {
+        if (!(event.getWhoClicked() instanceof Player)) {
+            return;
+        }
+        Player player = (Player) event.getWhoClicked();
+        ItemStack clicked = event.getCurrentItem();
+        if (clicked == null || clicked.getType() == Material.AIR) {
+            return;
+        }
+        int freeSlot = findFreeSlot();
+        if (freeSlot < 0) {
+            player.sendMessage(ColorUtil.colorize("&cThis category is full! Increase its size in Category Settings."));
+            return;
+        }
+        promptAddItem(player, freeSlot, clicked.clone());
+    }
+
+    private int findFreeSlot() {
+        for (int i = 0; i < inventory.getSize(); i++) {
+            if (i == arrangeSlot || i == backSlot) continue;
+            if (category.getItem(i) == null) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private void promptAddItem(Player player, int targetSlot, ItemStack toAdd) {
         Runnable reopen = () -> new CategoryItemsEditorMenu(plugin, category).open(player);
         plugin.getChatPromptManager().prompt(player, "Enter shard price for this item:", input -> {
             try {
                 double price = Double.parseDouble(input);
                 if (price > 0) {
-                    category.setItem(slot, new ShopItem(toAdd, price));
+                    category.setItem(targetSlot, new ShopItem(toAdd, price));
                     plugin.getShopManager().saveAllAsync();
-                    player.sendMessage(ColorUtil.colorize("&aAdded item to slot &e" + slot + " &afor &d" + input + " &ashards!"));
+                    player.sendMessage(ColorUtil.colorize("&aAdded item to slot &e" + targetSlot + " &afor &d" + input + " &ashards!"));
                 }
             } catch (NumberFormatException e) {
                 player.sendMessage(ColorUtil.colorize("&cInvalid price."));

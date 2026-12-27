@@ -31,6 +31,9 @@ public abstract class MenuHolder implements InventoryHolder {
 
     public abstract void handleClick(InventoryClickEvent event);
 
+    public void handleBottomClick(InventoryClickEvent event) {
+    }
+
     public void handleClose(InventoryCloseEvent event) {
     }
 

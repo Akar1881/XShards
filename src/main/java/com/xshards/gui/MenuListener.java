@@ -38,10 +38,14 @@ public class MenuListener implements Listener {
         }
 
         event.setCancelled(true);
-        if (event.getClickedInventory() == null || event.getClickedInventory() != event.getView().getTopInventory()) {
+        if (event.getClickedInventory() == null) {
             return;
         }
-        menu.handleClick(event);
+        if (event.getClickedInventory() == event.getView().getTopInventory()) {
+            menu.handleClick(event);
+        } else if (event.getClickedInventory() == event.getView().getBottomInventory()) {
+            menu.handleBottomClick(event);
+        }
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)

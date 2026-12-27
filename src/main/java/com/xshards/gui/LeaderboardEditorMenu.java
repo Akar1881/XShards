@@ -125,4 +125,20 @@ public class LeaderboardEditorMenu extends MenuHolder {
                 break;
         }
     }
+
+    @Override
+    public void handleBottomClick(InventoryClickEvent event) {
+        if (!(event.getWhoClicked() instanceof Player)) {
+            return;
+        }
+        ItemStack clicked = event.getCurrentItem();
+        if (clicked != null && clicked.getType() != Material.AIR) {
+            String encoded = Base64.getEncoder().encodeToString(ItemSerializer.serialize(clicked.clone()));
+            plugin.getConfig().set("leaderboard.filler-base64", encoded);
+            plugin.getConfig().set("leaderboard.filler-material", clicked.getType().name());
+            plugin.saveConfig();
+            event.getWhoClicked().sendMessage(ColorUtil.colorize("&aSet custom leaderboard filler item to &e" + clicked.getType().name() + "&a!"));
+            populate();
+        }
+    }
 }

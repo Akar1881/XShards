@@ -134,4 +134,18 @@ public class CategorySettingsMenu extends MenuHolder {
                 break;
         }
     }
+
+    @Override
+    public void handleBottomClick(InventoryClickEvent event) {
+        if (!(event.getWhoClicked() instanceof Player)) {
+            return;
+        }
+        ItemStack clicked = event.getCurrentItem();
+        if (clicked != null && clicked.getType() != Material.AIR) {
+            category.setIcon(clicked);
+            plugin.getShopManager().saveAllAsync();
+            event.getWhoClicked().sendMessage(ColorUtil.colorize("&aUpdated category icon to &e" + clicked.getType().name() + "&a!"));
+            populate();
+        }
+    }
 }
