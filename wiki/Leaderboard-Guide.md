@@ -1,5 +1,7 @@
 # 🏆 Leaderboard & Filter Editor Guide
 
+## 1. Player Leaderboard View (`/leaderboard`)
+
 ![Leaderboard GUI Layout](diagrams/leaderboard-gui.svg)
 
 ```mermaid
@@ -10,23 +12,30 @@ flowchart LR
     F3 -->|"Click Hopper"| F4["Lowest Shards"]
 ```
 
-## Player View (`/leaderboard`)
-Players can browse all ranked shard holders and click the **Hopper** button in the bottom bar to cycle live filters:
+Players can browse all ranked shard holders, see their own stats on the **Your Stats** head, and click the **Hopper (`⚙`)** to cycle live filters:
 1. **Highest Shards** (default)
 2. **Online Players Only**
 3. **Highest Daily Streak**
 4. **Lowest Shards**
 
-## In-Game Editor (`/leaderboard editor`)
-Admins with `xshards.admin` can customize the leaderboard live:
-- **Cycle GUI Size**: `27`, `36`, `45`, or `54` slots.
-- **Edit GUI Title**: Opens Sign GUI (supports `&` and `&#RRGGBB` hex colors).
-- **Cycle Default Filter**: Choose which filter opens first.
-- **Bottom Bar Filler**:
-  - **Click ANY item in your own inventory** (or Left-Click while holding an item) to set it as the custom filler item!
-  - **Right-Click** to toggle between `NONE` and `GRAY_STAINED_GLASS_PANE`.
+---
 
-## Hologram Leaderboards (PlaceholderAPI)
+## 2. In-Game Leaderboard Editor (`/leaderboard editor`)
+
+![Leaderboard Editor GUI Layout](diagrams/leaderboard-editor-gui.svg)
+
+Admins with `xshards.admin` can customize the leaderboard live:
+- **Cycle GUI Size (Slot 10)**: Switch between `27`, `36`, `45`, or `54` slots.
+- **Edit GUI Title (Slot 12)**: Opens Sign Input (supports `&` and `&#RRGGBB` hex colors).
+- **Cycle Default Filter (Slot 14)**: Choose which filter opens by default.
+- **Bottom Bar Filler (Slot 16)**:
+  - **Click ANY item in your own inventory below** to set it as the custom filler item!
+  - **Right-Click** Slot 16 to toggle between `NONE` and `GRAY_STAINED_GLASS_PANE`.
+- **Preview Leaderboard (Slot 22)**: Instantly test your updated leaderboard.
+
+---
+
+## 3. Hologram Leaderboards (PlaceholderAPI)
 Use with **DecentHolograms** or **HolographicDisplays** (cached asynchronously — zero main-thread lag!):
 ```text
 &6#1 &e%xshards_top_name_1% &7- &d%xshards_top_shards_1% Shards

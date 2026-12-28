@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <style>
+      .bg { fill: #1e1e24; }
+      .panel { fill: #c6c6c6; stroke: #373737; stroke-width: 3; rx: 8; }
+      .slot { fill: #8b8b8b; stroke: #373737; stroke-width: 1.5; rx: 3; }
+      .title { fill: #0369a1; font-size: 18px; font-weight: bold; }
+      .label { fill: #ffffff; font-size: 12px; font-weight: bold; }
+      .sub { fill: #d0d0d0; font-size: 11px; }
+      .tag { fill: #2b2d3a; stroke: #555a75; stroke-width: 1.5; rx: 6; }
+    </style>
+  </defs>
+  <rect class="bg" width="760" height="280" rx="12"/>
+  <rect class="panel" x="25" y="20" width="460" height="225"/>
+  <text class="title" x="42" y="47">Leaderboard Editor (/leaderboard editor)</text>
+
+  <g transform="translate(40, 62)">
+    <!-- Row 1 empty -->
+    <rect class="slot" x="0" y="0" width="44" height="44"/><rect class="slot" x="48" y="0" width="44" height="44"/>
+    <rect class="slot" x="96" y="0" width="44" height="44"/><rect class="slot" x="144" y="0" width="44" height="44"/>
+    <rect class="slot" x="192" y="0" width="44" height="44"/><rect class="slot" x="240" y="0" width="44" height="44"/>
+    <rect class="slot" x="288" y="0" width="44" height="44"/><rect class="slot" x="336" y="0" width="44" height="44"/>
+    <rect class="slot" x="384" y="0" width="44" height="44"/>
+
+    <!-- Row 2: Size(10), Title(12), Filter(14), Filler(16) -->
+    <rect class="slot" x="0" y="48" width="44" height="44"/>
+    <rect class="slot" x="48" y="48" width="44" height="44" style="fill:#b45309"/>
+    <text x="70" y="75" text-anchor="middle" fill="#fff" font-weight="bold" font-size="14">36</text>
+    <rect class="slot" x="96" y="48" width="44" height="44"/>
+    <rect class="slot" x="144" y="48" width="44" height="44" style="fill:#f59e0b"/>
+    <text x="166" y="75" text-anchor="middle" fill="#111" font-size="16">🏷</text>
+    <rect class="slot" x="192" y="48" width="44" height="44"/>
+    <rect class="slot" x="240" y="48" width="44" height="44" style="fill:#06b6d4"/>
+    <text x="262" y="75" text-anchor="middle" fill="#fff" font-size="16">⚙</text>
+    <rect class="slot" x="288" y="48" width="44" height="44"/>
+    <rect class="slot" x="336" y="48" width="44" height="44" style="fill:#52525b"/>
+    <text x="358" y="75" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">BG</text>
+    <rect class="slot" x="384" y="48" width="44" height="44"/>
+
+    <!-- Row 3: Preview (22) -->
+    <rect class="slot" x="0" y="96" width="44" height="44"/><rect class="slot" x="48" y="96" width="44" height="44"/>
+    <rect class="slot" x="96" y="96" width="44" height="44"/><rect class="slot" x="144" y="96" width="44" height="44"/>
+    <rect class="slot" x="192" y="96" width="44" height="44" style="fill:#16a34a"/>
+    <text x="214" y="123" text-anchor="middle" fill="#fff" font-size="16">👁</text>
+    <rect class="slot" x="240" y="96" width="44" height="44"/><rect class="slot" x="288" y="96" width="44" height="44"/>
+    <rect class="slot" x="336" y="96" width="44" height="44"/><rect class="slot" x="384" y="96" width="44" height="44"/>
+  </g>
+
+  <g transform="translate(505, 22)">
+    <rect class="tag" x="0" y="0" width="235" height="54"/>
+    <text class="label" x="12" y="21" fill="#fbbf24">36 Size &amp; 🏷 Title</text>
+    <text class="sub" x="12" y="39">Cycle 27-54 slots | Sign Input title</text>
+
+    <rect class="tag" x="0" y="64" width="235" height="54"/>
+    <text class="label" x="12" y="85" fill="#22d3ee">⚙ Default Filter (Slot 14)</text>
+    <text class="sub" x="12" y="103">Pick which filter opens by default</text>
+
+    <rect class="tag" x="0" y="128" width="235" height="62"/>
+    <text class="label" x="12" y="149" fill="#d4d4d8">BG Custom Filler (Slot 16)</text>
+    <text class="sub" x="12" y="167">Click ANY item in your inventory to set!</text>
+    <text class="sub" x="12" y="182">Right-Click: Toggle NONE / Glass</text>
+
+    <rect class="tag" x="0" y="200" width="235" height="48"/>
+    <text class="label" x="12" y="221" fill="#4ade80">👁 Preview Leaderboard (Slot 22)</text>
+    <text class="sub" x="12" y="238">Test your new layout immediately</text>
+  </g>
+</svg>

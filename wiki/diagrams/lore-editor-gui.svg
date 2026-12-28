@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <style>
+      .bg { fill: #1e1e24; }
+      .panel { fill: #c6c6c6; stroke: #373737; stroke-width: 3; rx: 8; }
+      .slot { fill: #8b8b8b; stroke: #373737; stroke-width: 1.5; rx: 3; }
+      .title { fill: #aa00aa; font-size: 18px; font-weight: bold; }
+      .label { fill: #ffffff; font-size: 12px; font-weight: bold; }
+      .sub { fill: #d0d0d0; font-size: 11px; }
+      .tag { fill: #2b2d3a; stroke: #555a75; stroke-width: 1.5; rx: 6; }
+    </style>
+  </defs>
+  <rect class="bg" width="760" height="320" rx="12"/>
+  <rect class="panel" x="25" y="20" width="460" height="230"/>
+  <text class="title" x="42" y="47">Lore Editor (Max 18 Lines)</text>
+
+  <g transform="translate(40, 62)">
+    <!-- Row 1: Lore lines 1..9 -->
+    <rect class="slot" x="0" y="0" width="44" height="44" style="fill:#f8fafc"/>
+    <text x="22" y="27" text-anchor="middle" fill="#111" font-weight="bold" font-size="13">#1</text>
+    <rect class="slot" x="48" y="0" width="44" height="44" style="fill:#cbd5e1"/>
+    <text x="70" y="27" text-anchor="middle" fill="#475569" font-weight="bold" font-size="12">\n</text>
+    <rect class="slot" x="96" y="0" width="44" height="44" style="fill:#f8fafc"/>
+    <text x="118" y="27" text-anchor="middle" fill="#111" font-weight="bold" font-size="13">#3</text>
+    <rect class="slot" x="144" y="0" width="44" height="44"/><rect class="slot" x="192" y="0" width="44" height="44"/>
+    <rect class="slot" x="240" y="0" width="44" height="44"/><rect class="slot" x="288" y="0" width="44" height="44"/>
+    <rect class="slot" x="336" y="0" width="44" height="44"/><rect class="slot" x="384" y="0" width="44" height="44"/>
+
+    <!-- Row 2: Lore lines 10..18 -->
+    <rect class="slot" x="0" y="48" width="44" height="44"/><rect class="slot" x="48" y="48" width="44" height="44"/>
+    <rect class="slot" x="96" y="48" width="44" height="44"/><rect class="slot" x="144" y="48" width="44" height="44"/>
+    <rect class="slot" x="192" y="48" width="44" height="44"/><rect class="slot" x="240" y="48" width="44" height="44"/>
+    <rect class="slot" x="288" y="48" width="44" height="44"/><rect class="slot" x="336" y="48" width="44" height="44"/>
+    <rect class="slot" x="384" y="48" width="44" height="44"/>
+
+    <!-- Row 3: Controls (18, 20, 22, 24, 26) -->
+    <rect class="slot" x="0" y="96" width="44" height="44" style="fill:#16a34a"/>
+    <text x="22" y="123" text-anchor="middle" fill="#fff" font-weight="bold" font-size="18">+</text>
+    <rect class="slot" x="48" y="96" width="44" height="44"/>
+    <rect class="slot" x="96" y="96" width="44" height="44" style="fill:#f8fafc"/>
+    <text x="118" y="123" text-anchor="middle" fill="#111" font-size="16">🪶</text>
+    <rect class="slot" x="144" y="96" width="44" height="44"/>
+    <rect class="slot" x="192" y="96" width="44" height="44" style="fill:#eab308"/>
+    <text x="214" y="123" text-anchor="middle" fill="#111" font-size="16">🧭</text>
+    <rect class="slot" x="240" y="96" width="44" height="44"/>
+    <rect class="slot" x="288" y="96" width="44" height="44" style="fill:#dc2626"/>
+    <text x="310" y="123" text-anchor="middle" fill="#fff" font-weight="bold" font-size="16">✕</text>
+    <rect class="slot" x="336" y="96" width="44" height="44"/>
+    <rect class="slot" x="384" y="96" width="44" height="44" style="fill:#eab308"/>
+    <text x="406" y="123" text-anchor="middle" fill="#111" font-weight="bold" font-size="16">«</text>
+  </g>
+
+  <g transform="translate(505, 22)">
+    <rect class="tag" x="0" y="0" width="235" height="58"/>
+    <text class="label" x="12" y="21" fill="#f8fafc">#1 / \n Lore Line Items</text>
+    <text class="sub" x="12" y="39">Left-Click: Edit text (Sign Input)</text>
+    <text class="sub" x="12" y="53">Right-Click: Delete single line</text>
+
+    <rect class="tag" x="0" y="68" width="235" height="52"/>
+    <text class="label" x="12" y="89" fill="#4ade80">+ Add Line &amp; 🪶 Blank Space</text>
+    <text class="sub" x="12" y="107">Adds text or empty \n spacer line</text>
+
+    <rect class="tag" x="0" y="130" width="235" height="58"/>
+    <text class="label" x="12" y="151" fill="#facc15">🧭 Drag &amp; Drop Reorder</text>
+    <text class="sub" x="12" y="169">First slot = Line #1! Close = Save</text>
+    <text class="sub" x="12" y="183">Shift + Close = Cancel</text>
+
+    <rect class="tag" x="0" y="198" width="235" height="50"/>
+    <text class="label" x="12" y="219" fill="#f87171">✕ Clear All Lore (5s Confirm)</text>
+    <text class="sub" x="12" y="237">Resets item back to default lore</text>
+  </g>
+</svg>

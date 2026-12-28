@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <style>
+      .bg { fill: #1e1e24; }
+      .boss { fill: #422006; stroke: #eab308; stroke-width: 2; rx: 6; }
+      .panel { fill: #c6c6c6; stroke: #373737; stroke-width: 3; rx: 8; }
+      .slot { fill: #8b8b8b; stroke: #373737; stroke-width: 1.5; rx: 3; }
+      .title { fill: #b45309; font-size: 18px; font-weight: bold; }
+      .label { fill: #ffffff; font-size: 12px; font-weight: bold; }
+      .sub { fill: #d0d0d0; font-size: 11px; }
+      .tag { fill: #2b2d3a; stroke: #555a75; stroke-width: 1.5; rx: 6; }
+    </style>
+  </defs>
+  <rect class="bg" width="760" height="290" rx="12"/>
+
+  <!-- BossBar Hint Above GUI -->
+  <rect class="boss" x="75" y="14" width="360" height="28"/>
+  <text x="255" y="33" text-anchor="middle" fill="#facc15" font-size="13" font-weight="bold">Close = Save Slots  |  Shift + Close = Cancel</text>
+
+  <rect class="panel" x="25" y="54" width="460" height="190"/>
+  <text class="title" x="42" y="81">Drag Category / Item Slots</text>
+
+  <g transform="translate(40, 96)">
+    <rect class="slot" x="0" y="0" width="44" height="44"/><rect class="slot" x="48" y="0" width="44" height="44"/>
+    <rect class="slot" x="96" y="0" width="44" height="44" style="fill:#3b82f6"/>
+    <text x="118" y="27" text-anchor="middle" fill="#fff" font-size="16">💎</text>
+    <rect class="slot" x="144" y="0" width="44" height="44"/><rect class="slot" x="192" y="0" width="44" height="44"/>
+    <rect class="slot" x="240" y="0" width="44" height="44"/><rect class="slot" x="288" y="0" width="44" height="44"/>
+    <rect class="slot" x="336" y="0" width="44" height="44"/><rect class="slot" x="384" y="0" width="44" height="44"/>
+
+    <rect class="slot" x="0" y="48" width="44" height="44"/><rect class="slot" x="48" y="48" width="44" height="44"/>
+    <rect class="slot" x="96" y="48" width="44" height="44"/><rect class="slot" x="144" y="48" width="44" height="44"/>
+    <rect class="slot" x="192" y="48" width="44" height="44" style="fill:#dc2626"/>
+    <text x="214" y="75" text-anchor="middle" fill="#fff" font-size="16">🎄</text>
+    <rect class="slot" x="240" y="48" width="44" height="44"/><rect class="slot" x="288" y="48" width="44" height="44"/>
+    <rect class="slot" x="336" y="48" width="44" height="44"/><rect class="slot" x="384" y="48" width="44" height="44"/>
+  </g>
+
+  <g transform="translate(505, 54)">
+    <rect class="tag" x="0" y="0" width="235" height="60"/>
+    <text class="label" x="12" y="21" fill="#4ade80">Drag &amp; Drop Freely</text>
+    <text class="sub" x="12" y="39">Move items to any slot in the top GUI.</text>
+    <text class="sub" x="12" y="53">Zero slot overwrites or item dupes!</text>
+
+    <rect class="tag" x="0" y="72" width="235" height="60"/>
+    <text class="label" x="12" y="93" fill="#facc15">Save or Cancel</text>
+    <text class="sub" x="12" y="111">Press E / ESC -> Saves &amp; returns</text>
+    <text class="sub" x="12" y="125">Hold SHIFT + E/ESC -> Cancels!</text>
+  </g>
+</svg>
