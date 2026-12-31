@@ -23,6 +23,7 @@ import com.xshards.manager.ShopManager;
 import com.xshards.storage.DatabaseManager;
 import com.xshards.structure.AfkPalaceAmbience;
 import com.xshards.structure.AfkPalaceBuilder;
+import com.xshards.util.UpdateChecker;
 import org.bukkit.Bukkit;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -43,6 +44,7 @@ public class XShards extends JavaPlugin {
     private CustomCommandManager customCommandManager;
     private AfkPalaceBuilder afkPalaceBuilder;
     private AfkPalaceAmbience afkPalaceAmbience;
+    private UpdateChecker updateChecker;
 
     @Override
     public void onEnable() {
@@ -58,6 +60,7 @@ public class XShards extends JavaPlugin {
         this.chatPromptManager = new ChatPromptManager(this);
         this.afkPalaceBuilder = new AfkPalaceBuilder(this);
         this.afkPalaceAmbience = new AfkPalaceAmbience(this);
+        this.updateChecker = new UpdateChecker(this);
 
         registerCommands();
         registerListeners();
@@ -208,5 +211,9 @@ public class XShards extends JavaPlugin {
 
     public AfkPalaceAmbience getAfkPalaceAmbience() {
         return afkPalaceAmbience;
+    }
+
+    public UpdateChecker getUpdateChecker() {
+        return updateChecker;
     }
 }

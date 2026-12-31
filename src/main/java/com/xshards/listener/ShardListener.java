@@ -64,6 +64,7 @@ public class ShardListener implements Listener {
         plugin.getShardManager().registerPlayer(player);
         plugin.getAfkManager().handleJoin(player);
         plugin.getDailyRewardManager().processLogin(player);
+        plugin.getUpdateChecker().notifyAdminOnJoin(player);
     }
 
     @EventHandler

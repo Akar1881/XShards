@@ -44,6 +44,14 @@ public class XShardsAdminCommand implements TabExecutor {
                         + " &7| Categories: &e" + plugin.getShopManager().getCategories().size()));
                 return true;
 
+            case "changelog":
+                if (!sender.hasPermission("xshards.admin")) {
+                    plugin.getMessageManager().send(sender, "command.no-permission");
+                    return true;
+                }
+                plugin.getUpdateChecker().sendChangelog(sender);
+                return true;
+
             case "shopeditor":
             case "editor":
                 if (!(sender instanceof Player)) {
@@ -114,7 +122,7 @@ public class XShardsAdminCommand implements TabExecutor {
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         if (args.length == 1) {
             List<String> subs = sender.hasPermission("xshards.admin")
-                    ? Arrays.asList("help", "info", "reload", "shopeditor", "place")
+                    ? Arrays.asList("help", "info", "reload", "changelog", "shopeditor", "place")
                     : Arrays.asList("help", "info");
             return subs.stream().filter(s -> s.startsWith(args[0].toLowerCase())).collect(Collectors.toList());
         }
