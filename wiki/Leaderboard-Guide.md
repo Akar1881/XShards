@@ -42,3 +42,8 @@ Use with **DecentHolograms** or **HolographicDisplays** (cached asynchronously â
 &6#2 &e%xshards_top_name_2% &7- &d%xshards_top_shards_2% Shards
 &6#3 &e%xshards_top_name_3% &7- &d%xshards_top_shards_3% Shards
 ```
+
+---
+
+[![Apex Hosting Partner](../assets/837x80%20General.png)](https://apexhost.gg/akar1881)
+

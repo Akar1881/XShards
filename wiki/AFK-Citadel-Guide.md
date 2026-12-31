@@ -30,3 +30,8 @@ While in AFK mode (`/afk`):
 - Players cannot take damage, deal damage (no PvP), lose hunger, break/place blocks, use buckets, drop/pickup items, or escape via Ender Pearls / Chorus Fruit.
 - If a player ever gets stuck, they can run **`/imstuck`** to teleport right back to the AFK landing spot.
 - Run **`/quitafk`** anytime to return to your previous location.
+
+---
+
+[![Apex Hosting Partner](../assets/837x80%20General.png)](https://apexhost.gg/akar1881)
+

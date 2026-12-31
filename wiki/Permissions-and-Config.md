@@ -28,3 +28,8 @@ Let a player mute AFK Citadel music:
 - **`afk-palace.music-enabled`** / **`afk-palace.particles-enabled`**: Toggle Citadel music or particles globally.
 - **`confirmations.delete-delay-seconds`** / **`restock-delay-seconds`**: Adjust or disable the 5-second safety confirmation delays.
 - **`vault.register-as-economy`**: Optional Vault Economy provider (`false` by default).
+
+---
+
+[![Apex Hosting Partner](../assets/837x80%20General.png)](https://apexhost.gg/akar1881)
+

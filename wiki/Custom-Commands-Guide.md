@@ -41,3 +41,8 @@ custom-commands:
 ```
 - Extra arguments typed by the player are automatically appended (e.g., `/shardbal Steve` → `shards balance Steve`).
 - Custom command keys must be a **single word** (no spaces) and cannot be `xshards`.
+
+---
+
+[![Apex Hosting Partner](../assets/837x80%20General.png)](https://apexhost.gg/akar1881)
+

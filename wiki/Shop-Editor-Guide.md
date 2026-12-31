@@ -99,3 +99,8 @@ Destructive actions (**Delete Category**, **Delete Item**, **Clear All Lore**, *
 - **Left-Click** an item → **Buy 1** (with confirmation).
 - **Right-Click** an item → **Bulk Buy Menu** (`-64`, `-10`, `-1`, `+1`, `+10`, `+64`). Automatically caps at remaining stock (e.g. if only `60` remain and you click `+64`, it caps at `60` and notifies you).
 - **Hold `SHIFT`** → inspect the item's exact original custom name, lore, and enchantments (hidden by default in the shop).
+
+---
+
+[![Apex Hosting Partner](../assets/837x80%20General.png)](https://apexhost.gg/akar1881)
+

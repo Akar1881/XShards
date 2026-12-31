@@ -2,6 +2,10 @@
 
 [![Modrinth Downloads](https://img.shields.io/modrinth/dt/xshards?style=for-the-badge&color=00AF5C)](https://modrinth.com/plugin/xshards/versions)
 
+[![Host your Minecraft server with Apex Hosting](../assets/849x141%20General.png)](https://apexhost.gg/akar1881)
+
+*Need a fast, reliable Minecraft server for XShards? Support development by hosting with **[Apex Hosting](https://apexhost.gg/akar1881)**!*
+
 XShards is a complete shard economy suite for **Spigot, Paper & Purpur (1.17 – 1.21+ / 26.4+)**.
 
 ## 📦 Installation
