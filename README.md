@@ -15,6 +15,12 @@
 
 ![Grand Dark Fantasy AFK Citadel](assets/2026-12-27_21.02.13.png)
 
+<br/>
+
+[![Host your Minecraft server with Apex Hosting](assets/849x141%20General.png)](https://apexhost.gg/akar1881)
+
+*Need a fast, lag-free Minecraft server for XShards? Support development by hosting with **[Apex Hosting](https://apexhost.gg/akar1881)**!*
+
 </div>
 
 ---
@@ -82,3 +88,11 @@ Check out the complete step-by-step guides in the [`wiki/`](wiki/Home.md) folder
 2. Drop it into your server's `plugins/` folder (Java 17+ required).
 3. Start your server and configure `config.yml`, `messages.yml`, and `commands.yml`.
 4. Run `/xshards reload` to apply changes live!
+
+---
+
+<div align="center">
+
+[![Apex Hosting Partner](assets/837x80%20General.png)](https://apexhost.gg/akar1881)
+
+</div>

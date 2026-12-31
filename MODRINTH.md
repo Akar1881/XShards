@@ -8,6 +8,10 @@
 
 ![Grand Dark Fantasy AFK Citadel](https://raw.githubusercontent.com/Akar1881/XShards/main/assets/2026-12-27_21.02.13.png)
 
+[![Host your Minecraft server with Apex Hosting](https://raw.githubusercontent.com/Akar1881/XShards/main/assets/849x141%20General.png)](https://apexhost.gg/akar1881)
+
+*Want a fast, reliable Minecraft server to run XShards? Support development by hosting with **[Apex Hosting](https://apexhost.gg/akar1881)**!*
+
 ---
 
 ## ✨ Highlights
@@ -55,5 +59,8 @@
 3. Run `/store editor` to build your shop visually, `/leaderboard editor` to style your leaderboard, and `/xshards place afkpalace` to spawn the AFK Citadel!
 
 ## 🔗 Links
+- **Official Server Host Partner**: [Apex Hosting](https://apexhost.gg/akar1881)
 - **Full Wiki & Guides**: [GitHub Wiki](https://github.com/Akar1881/XShards/tree/main/wiki)
 - **Source & Issues**: [GitHub Repository](https://github.com/Akar1881/XShards)
+
+[![Apex Hosting Partner](https://raw.githubusercontent.com/Akar1881/XShards/main/assets/837x80%20General.png)](https://apexhost.gg/akar1881)
