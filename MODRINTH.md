@@ -2,7 +2,7 @@
   <img src="https://raw.githubusercontent.com/Akar1881/XShards/main/assets/icon.png" alt="XShards Icon" width="128" height="128"/>
 </div>
 
-# 💎 XShards v2.0.0
+# 💎 XShards
 
 **A modern, lightweight, all-in-one Shard Economy, Categorized Shop, AFK Citadel & Leaderboard plugin for Spigot, Paper & Purpur (1.17 – 1.21+ / 26.4+).**
 
@@ -54,7 +54,7 @@
 
 ## 📦 Quick Setup
 
-1. Drop `XShards-2.0.0.jar` into `plugins/` (Java 17+ required).
+1. Drop **`XShards.jar`** into `plugins/` (Java 17+ required).
 2. Start your server.
 3. Run `/store editor` to build your shop visually, `/leaderboard editor` to style your leaderboard, and `/xshards place afkpalace` to spawn the AFK Citadel!
 

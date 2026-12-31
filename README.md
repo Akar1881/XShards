@@ -2,7 +2,7 @@
 
 <img src="assets/icon.png" alt="XShards Icon" width="128" height="128"/>
 
-# 💎 XShards v2.0.0
+# 💎 XShards
 
 **The Modern, All-in-One Shard Economy, Categorized Shop, AFK Citadel & Leaderboard Plugin**  
 *Built for Spigot, Paper & Purpur **1.17 – 1.21+ / 26.4+***
@@ -25,7 +25,7 @@
 
 ---
 
-## ✨ Why XShards v2.0?
+## ✨ Why XShards?
 
 - **💎 Fast SQLite & MySQL Storage** — Powered by **HikariCP** with automatic schema migrations. Zero YAML clutter: all player balances, shop categories, items, stocks, streaks, and AFK data live cleanly in your database.
 - **🏪 Categorized, Limited-Stock & Scheduled Shop (`/store`)**
@@ -84,7 +84,7 @@ Check out the complete step-by-step guides in the [`wiki/`](wiki/Home.md) folder
 
 ## 📦 Installation
 
-1. Download **`XShards-2.0.0.jar`** from [Modrinth](https://modrinth.com/plugin/xshards/versions).
+1. Download the latest **`XShards.jar`** from [Modrinth](https://modrinth.com/plugin/xshards/versions).
 2. Drop it into your server's `plugins/` folder (Java 17+ required).
 3. Start your server and configure `config.yml`, `messages.yml`, and `commands.yml`.
 4. Run `/xshards reload` to apply changes live!
