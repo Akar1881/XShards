@@ -50,7 +50,8 @@ public class UpdateChecker {
                 }
 
                 try (InputStreamReader reader = new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8)) {
-                    JsonArray versions = JsonParser.parseReader(reader).getAsJsonArray();
+                    @SuppressWarnings("deprecation")
+                    JsonArray versions = new JsonParser().parse(reader).getAsJsonArray();
                     if (versions.size() == 0) {
                         return;
                     }
